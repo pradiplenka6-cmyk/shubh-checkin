@@ -435,7 +435,7 @@
 
     function updateStreak() {
       const key = todayKey();
-            localStorage.getItem("streak_last_day");
+            const lastDay = localStorage.getItem("streak_last_day");
       let streak = Number(localStorage.getItem("streak_count") || "0");
       if (lastDay !== key) {
         const yesterday = new Date(Date.now() - 86400000);
