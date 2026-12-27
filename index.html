@@ -435,4 +435,356 @@
 
     function updateStreak() {
       const key = todayKey();
-      const lastDay = local
+            localStorage.getItem("streak_last_day");
+      let streak = Number(localStorage.getItem("streak_count") || "0");
+      if (lastDay !== key) {
+        const yesterday = new Date(Date.now() - 86400000);
+        const yKey = `${yesterday.getFullYear()}-${yesterday.getMonth() + 1}-${yesterday.getDate()}`;
+        streak = (lastDay === yKey) ? streak + 1 : 1;
+        localStorage.setItem("streak_last_day", key);
+        localStorage.setItem("streak_count", String(streak));
+      }
+      const badge = document.getElementById("streakBadge");
+      badge.innerText = `🔥 ${streak}-Day Streak`;
+      badge.classList.remove("hidden");
+      return streak;
+    }
+
+    function buildLoShuGrid(dobStr) {
+      const digits = dobStr.replaceAll("-", "").split("").map(Number).filter(n => n > 0);
+      const counts = {};
+      digits.forEach(d => counts[d] = (counts[d] || 0) + 1);
+      const layout = [4, 9, 2, 3, 5, 7, 8, 1, 6];
+      const gridEl = document.getElementById("loshuGrid");
+      gridEl.innerHTML = "";
+      let missing = null;
+      layout.forEach(num => {
+        const cell = document.createElement("div");
+        if (counts[num]) {
+          cell.className = "loshu-cell";
+          cell.innerText = String(num).repeat(counts[num]);
+        } else {
+          if (!missing) missing = num;
+          cell.className = "loshu-cell empty";
+          cell.innerText = num;
+        }
+        gridEl.appendChild(cell);
+      });
+      const tipNum = missing || 5;
+      document.getElementById("missingTip").innerText = `Missing अंक ${tipNum}: ${missingTips[tipNum]}`;
+    }
+
+    function generateDailyGuide() {
+      const dob = document.getElementById("dobInput").value;
+      const name = document.getElementById("userName").value.trim();
+      if (!dob) return alert("कृपया अपनी जन्मतिथि चुनें।");
+
+      localStorage.setItem("saved_dob", dob);
+      localStorage.setItem("saved_name", name);
+
+      const streak = updateStreak();
+      const parts = dob.split("-").map(Number);
+      const mulank = reduceToSingle(parts[2]);
+      const bhagyank = reduceToSingle(dob.replaceAll("-", "").split("").reduce((a, b) => a + Number(b), 0));
+      const d = new Date();
+      const todayNum = reduceToSingle(d.getDate() + (d.getMonth() + 1) + d.getFullYear());
+
+      const userProfile = numberData[mulank];
+      const todayProfile = numberData[todayNum];
+      const isCaution = userProfile.avoid.includes(todayNum);
+      const greeting = name ? `${name} जी, ` : "";
+
+      const signalBox = document.getElementById("signalBox");
+      const signalDot = document.getElementById("signalDot");
+      const signalTitle = document.getElementById("signalTitle");
+      const signalDesc = document.getElementById("signalDesc");
+
+      if (isCaution) {
+        signalBox.className = "signal-box signal-red";
+        signalDot.className = "pulse-dot dot-red";
+        signalTitle.style.color = "#fca5a5";
+        signalTitle.innerText = "🔴 LIVE चेतावनी: सावधानी रखें";
+        signalDesc.innerText = `${greeting}अंक ${todayNum} आपके मूलांक ${mulank} से टकरा रहा है।`;
+      } else {
+        signalBox.className = "signal-box signal-green";
+        signalDot.className = "pulse-dot dot-green";
+        signalTitle.style.color = "#6ee7b7";
+        signalTitle.innerText = "🟢 LIVE शुभ संकेत: अनुकूल दिन";
+        signalDesc.innerText = `${greeting}अंक ${todayNum} आपके मूलांक ${mulank} के साथ है।`;
+      }
+
+      const decisionText = isCaution
+        ? "आज बड़ा खर्च, उधार या गुस्से में फ़ैसला न लें; सिर्फ़ रूटीन करें।"
+        : "आज पेंडिंग कॉल/मीटिंग और 1 मुख्य लक्ष्य आगे बढ़ाएं।";
+
+      document.getElementById("decisionText").innerText = decisionText;
+      document.getElementById("powerSlot").innerText = todayProfile.slot;
+
+      const luckyNumber = reduceToSingle(mulank + todayNum);
+      document.getElementById("luckyNum").innerText = `${luckyNumber} / ${mulank}`;
+      document.getElementById("luckyColor").innerHTML = `<span class="color-swatch" style="background:${todayProfile.hex}"></span>${todayProfile.color}`;
+      document.getElementById("todayDeity").innerText = todayProfile.deity;
+      document.getElementById("mulankBhagyank").innerText = `${mulank} / ${bhagyank}`;
+      document.getElementById("mantraText").innerText = todayProfile.mantra;
+
+      const routineList = document.getElementById("routineList");
+      routineList.innerHTML = "";
+      const points = isCaution ? [...userProfile.caution, todayProfile.good[0]] : [...userProfile.good, todayProfile.caution[0]];
+      points.forEach(item => {
+        const li = document.createElement("li");
+        li.innerText = item;
+        routineList.appendChild(li);
+      });
+
+      buildLoShuGrid(dob);
+
+      currentSummary = {
+        date: formatToday(),
+        streak,
+        status: isCaution ? "🔴 चेतावनी" : "🟢 शुभ संकेत",
+        decision: decisionText,
+        slot: todayProfile.slot,
+        lucky: `${luckyNumber} / ${mulank}`,
+        color: todayProfile.color,
+        deity: todayProfile.deity,
+        mantra: todayProfile.mantra,
+        bani: getDailyBaniByLang()
+      };
+
+      document.getElementById("inputCard").classList.add("hidden");
+      document.getElementById("resultArea").classList.remove("hidden");
+      renderUnlockStatus();
+    }
+
+    function resetProfile() {
+      document.getElementById("inputCard").classList.remove("hidden");
+      document.getElementById("resultArea").classList.add("hidden");
+    }
+
+    function copyStatusCaption() {
+      const text = `आज मेरा ${currentSummary.status} | 🔥 ${currentSummary.streak}-Day Streak | Power Hour: ${currentSummary.slot} — अपना आज का संदेश चेक करें 👇`;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => alert("Status caption copy हो गया!"));
+      } else {
+        prompt("इसे कॉपी करें:", text);
+      }
+    }
+
+    function shareOnWhatsApp() {
+      const msg = `✨ *आज का चेक-इन* (${currentSummary.date}) | 🔥 ${currentSummary.streak}-Day Streak\n${currentSummary.status}\n⏱️ Power Hour: ${currentSummary.slot}\n🕉️ ${currentSummary.mantra}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function downloadCleanStatusCard() {
+      const pack = langPacks[getActiveLang()] || langPacks.hi;
+      const c = document.getElementById("cleanStatusCanvas");
+      const ctx = c.getContext("2d");
+
+      const grad = ctx.createLinearGradient(0, 0, 0, 1280);
+      grad.addColorStop(0, "#121829");
+      grad.addColorStop(1, "#2a1f14");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 720, 1280);
+
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 10;
+      ctx.strokeRect(30, 30, 660, 1220);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "bold 42px sans-serif";
+      ctx.fillText(pack.statusHeading, 360, 175);
+
+      ctx.fillStyle = "rgba(245, 158, 11, 0.2)";
+      ctx.beginPath();
+      ctx.arc(360, 340, 105, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#fef3c7";
+      ctx.font = "bold 34px sans-serif";
+      ctx.fillText(currentSummary.deity || "इष्ट देव", 360, 515);
+
+      ctx.fillStyle = "#f59e0b";
+      ctx.font = "bold 34px sans-serif";
+      ctx.fillText((currentSummary.mantra || "").split("—")[0].trim(), 360, 650);
+
+      ctx.fillStyle = "#f8fafc";
+      ctx.font = "30px sans-serif";
+      const words = (currentSummary.bani || getDailyBaniByLang()).split(" ");
+      let line = "", y = 780;
+      words.forEach(w => {
+        const test = line + w + " ";
+        if (ctx.measureText(test).width > 540) {
+          ctx.fillText(line, 360, y);
+          line = w + " ";
+          y += 45;
+        } else line = test;
+      });
+      ctx.fillText(line, 360, y);
+
+      const showName = document.getElementById("showNameOnStatus")?.checked;
+      const name = (localStorage.getItem("saved_name") || "").trim();
+      if (showName && name) {
+        ctx.fillStyle = "#fde68a";
+        ctx.font = "italic 32px sans-serif";
+        ctx.fillText(`— ${name}`, 360, 1015);
+      }
+
+      ctx.fillStyle = "#94a3b8";
+      ctx.font = "24px sans-serif";
+      ctx.fillText(pack.statusFooter, 360, 1165);
+
+      const link = document.createElement("a");
+      link.download = "shubh-status-card.png";
+      link.href = c.toDataURL("image/png");
+      link.click();
+    }
+
+    function makePersonalCode(name, last4, days = 30) {
+      const cleanName = (name || "").trim().toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4) || "USER";
+      const cleanDigits = (last4 || "").replace(/\D/g, "").slice(-4);
+      const raw = `${SECRET_SALT}|${cleanName}|${cleanDigits}|${days}`;
+      let hash = 0;
+      for (let i = 0; i < raw.length; i++) {
+        hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+        hash |= 0;
+      }
+      const part = Math.abs(hash).toString(36).toUpperCase().padStart(4, "0").slice(0, 4);
+      return `${cleanName}-${part}-${days}`;
+    }
+
+    function isPassActive() {
+      return Date.now() < Number(localStorage.getItem("pass_expiry_ts") || "0");
+    }
+
+    function renderUnlockStatus() {
+      const el = document.getElementById("unlockStatus");
+      if (!el) return;
+      if (isPassActive()) {
+        const daysLeft = Math.ceil((Number(localStorage.getItem("pass_expiry_ts")) - Date.now()) / 86400000);
+        el.innerText = `Status: Active Pass (${daysLeft} दिन बाकी)`;
+        el.style.color = "#6ee7b7";
+      } else {
+        el.innerText = "Status: Free Mode (UPI से ₹29 भेजकर Personal Code लें)";
+        el.style.color = "#fde68a";
+      }
+    }
+
+    function verifyPersonalUnlockCode() {
+      const name = document.getElementById("unlockNameInput").value || "";
+      const last4 = document.getElementById("unlockLast4Input").value || "";
+      const code = (document.getElementById("unlockCodeInput").value || "").trim().toUpperCase();
+      if (makePersonalCode(name, last4, 30) !== code) {
+        return alert("Code match नहीं हुआ। कृपया वही नाम और आखिरी 4 अंक डालें।");
+      }
+      localStorage.setItem("pass_expiry_ts", String(Date.now() + PASS_DAYS * 86400000));
+      renderUnlockStatus();
+      alert("30-Day Personal Pass Unlock हो गया!");
+    }
+
+    function requestUnlockOnWhatsApp() {
+      const msg = "नमस्ते, मुझे 30-Day Pass (₹29) के लिए Personal Unlock Code चाहिए। UPI स्क्रीनशॉट भेज रहा हूँ।";
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    function getOccasionTheme(type) {
+      const themes = {
+        marriage: { title: "शुभ विवाह आशीर्वाद", bg1: "#3b0724", bg2: "#180612", accent: "#fbbf24", line: "नए जीवन की शुरुआत प्रेम, विश्वास और समृद्धि से हो।" },
+        birthday: { title: "जन्मदिन की हार्दिक शुभकामनाएं", bg1: "#1e1b4b", bg2: "#090d16", accent: "#38bdf8", line: "हर नया साल सेहत, सफलता और मुस्कान लेकर आए।" },
+        anniversary: { title: "सालगिरह की बधाई", bg1: "#4c1d24", bg2: "#17090c", accent: "#fda4af", line: "साथ और समझ का यह सफ़र हमेशा यूं ही महकता रहे।" },
+        griha: { title: "गृह प्रवेश व शुभ संदेश", bg1: "#14532d", bg2: "#052e16", accent: "#fde047", line: "नए घर में सुख, शांति और बरकत का वास हो।" }
+      };
+      return themes[type] || themes.birthday;
+    }
+
+    function downloadShagunCard() {
+      if (!isPassActive()) {
+        return alert("Shagun Card डाउनलोड करने के लिए पहले 30-Day Personal Unlock Code डालें।");
+      }
+      const type = document.getElementById("cardOccasion").value;
+      const toName = (document.getElementById("toName").value || "प्रियजन").trim();
+      const fromName = (document.getElementById("fromName").value || "शुभेच्छुक").trim();
+      const note = (document.getElementById("shagunNote").value || "हार्दिक शुभकामनाएं").trim();
+      const theme = getOccasionTheme(type);
+
+      const c = document.getElementById("shagunCanvas");
+      const ctx = c.getContext("2d");
+      const grad = ctx.createLinearGradient(0, 0, 0, 1280);
+      grad.addColorStop(0, theme.bg1);
+      grad.addColorStop(1, theme.bg2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 720, 1280);
+
+      ctx.strokeStyle = theme.accent;
+      ctx.lineWidth = 10;
+      ctx.strokeRect(30, 30, 660, 1220);
+
+      ctx.textAlign = "center";
+      ctx.fillStyle = theme.accent;
+      ctx.font = "bold 42px sans-serif";
+      ctx.fillText(theme.title, 360, 220);
+
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 54px sans-serif";
+      ctx.fillText(`प्रति: ${toName}`, 360, 415);
+
+      ctx.fillStyle = "#fde68a";
+      ctx.font = "bold 36px sans-serif";
+      ctx.fillText(note, 360, 565);
+
+      ctx.fillStyle = "#f1f5f9";
+      ctx.font = "28px sans-serif";
+      ctx.fillText(theme.line, 360, 715);
+
+      ctx.fillStyle = theme.accent;
+      ctx.font = "italic 34px sans-serif";
+      ctx.fillText(`— ${fromName}`, 360, 965);
+
+      const link = document.createElement("a");
+      link.download = `shagun-${type}-card.png`;
+      link.href = c.toDataURL("image/png");
+      link.click();
+    }
+
+    function shareShagunWhatsApp() {
+      const type = document.getElementById("cardOccasion").value;
+      const toName = (document.getElementById("toName").value || "प्रियजन").trim();
+      const fromName = (document.getElementById("fromName").value || "शुभेच्छुक").trim();
+      const note = (document.getElementById("shagunNote").value || "हार्दिक शुभकामनाएं").trim();
+      const voiceUrl = (document.getElementById("voiceWishUrl").value || "").trim();
+      const theme = getOccasionTheme(type);
+      let msg = `🎁 *${theme.title}*\nप्रति: *${toName}*\n${note}\n${theme.line}\n— ${fromName}`;
+      if (voiceUrl) msg += `\n🎙️ Voice Wish: ${voiceUrl}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    }
+
+    let deferredPrompt;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById("installBtn").classList.remove("hidden");
+    });
+
+    async function installPWA() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt = null;
+      document.getElementById("installBtn").classList.add("hidden");
+    }
+
+    window.onload = () => {
+      applyLangPack(getActiveLang());
+      renderUnlockStatus();
+      const savedDob = localStorage.getItem("saved_dob");
+      const savedName = localStorage.getItem("saved_name");
+      if (savedDob) {
+        document.getElementById("dobInput").value = savedDob;
+        if (savedName) document.getElementById("userName").value = savedName;
+        generateDailyGuide();
+      }
+    };
+  </script>
+</body>
+</html>
+
+      
