@@ -518,15 +518,26 @@
         : "आज पेंडिंग कॉल/मीटिंग और 1 मुख्य लक्ष्य आगे बढ़ाएं।";
 
       document.getElementById("decisionText").innerText = decisionText;
-      document.getElementById("powerSlot").innerText = todayProfile.slot;
+      const dobDay = Number(String(dob || "").split("-").pop()) || new Date().getDate();
+const personal = getPersonalSignal(dobDay, new Date().getDate());
+document.getElementById("powerSlot").innerText = personal.powerHour;
+      
 
       const luckyNumber = reduceToSingle(mulank + todayNum);
       document.getElementById("luckyNum").innerText = `${luckyNumber} / ${mulank}`;
-      document.getElementById("luckyColor").innerHTML = `<span class="color-swatch" style="background:${todayProfile.hex}"></span>${todayProfile.color}`;
-      document.getElementById("todayDeity").innerText = todayProfile.deity;
+      document.getElementById("luckyColor").innerText = personal.color;
+      
+    document.getElementById("todayDeity").innerText = personal.deity;
+      
+      
       document.getElementById("mulankBhagyank").innerText = `${mulank} / ${bhagyank}`;
       document.getElementById("mantraText").innerText = todayProfile.mantra;
-
+signalTitle.style.color =
+  personal.signal === "GREEN" ? "#6ee7b7" :
+  personal.signal === "AMBER" ? "#fde68a" : "#fca5a5";
+signalTitle.innerText = `${personal.signal === "GREEN" ? "🟢" : personal.signal === "AMBER" ? "🟡" : "🔴"} LIVE शुभ संकेत: ${personal.label}`;
+signalDesc.innerText = `${greetingName}, मूलांक ${reduceDigit(dobDay)} के लिए आज ${personal.label} है।`;
+      
       const routineList = document.getElementById("routineList");
       routineList.innerHTML = "";
       const points = isCaution ? [...userProfile.caution, todayProfile.good[0]] : [...userProfile.good, todayProfile.caution[0]];
