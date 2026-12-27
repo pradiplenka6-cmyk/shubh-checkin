@@ -574,7 +574,41 @@
       const msg = `✨ *आज का चेक-इन* (${currentSummary.date}) | 🔥 ${currentSummary.streak}-Day Streak\n${currentSummary.status}\n⏱️ Power Hour: ${currentSummary.slot}\n🕉️ ${currentSummary.mantra}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
     }
+function reduceDigit(n) {
+  let num = Math.abs(Number(n) || 0);
+  while (num > 9) {
+    num = String(num).split("").reduce((a, b) => a + Number(b), 0);
+  }
+  return num || 9;
+}
 
+function getPersonalSignal(mulank, dayNum) {
+  const map = {
+    1: { signal: "GREEN", color: "हरा (Green)", deity: "सूर्य देव", powerHour: "06:30 AM – 08:30 AM" },
+    2: { signal: "AMBER", color: "सफ़ेद / क्रीम", deity: "चंद्र देव", powerHour: "08:00 PM – 09:30 PM" },
+    3: { signal: "GREEN", color: "पीला (Yellow)", deity: "भगवान विष्णु / गुरु", powerHour: "09:00 AM – 11:00 AM" },
+    4: { signal: "RED",   color: "नीला (Blue)", deity: "भगवान शिव / राहु शांति", powerHour: "04:00 PM – 05:30 PM" },
+    5: { signal: "GREEN", color: "हरा (Green)", deity: "भगवान गणेश / बुध देव", powerHour: "11:30 AM – 01:30 PM" },
+    6: { signal: "AMBER", color: "गुलाबी / सफ़ेद", deity: "माँ लक्ष्मी / शुक्र", powerHour: "02:30 PM – 04:00 PM" },
+    7: { signal: "RED",   color: "स्लेटी / हल्का पीला", deity: "केतु / भगवान गणेश", powerHour: "05:30 AM – 07:00 AM" },
+    8: { signal: "RED",   color: "गहरा नीला / काला", deity: "शनि देव / हनुमान जी", powerHour: "06:30 PM – 08:00 PM" },
+    9: { signal: "AMBER", color: "लाल (Red)", deity: "हनुमान जी / मंगल देव", powerHour: "10:00 AM – 11:30 AM" }
+  };
+
+  const m = reduceDigit(mulank);
+  const d = reduceDigit(dayNum);
+  const base = map[m] || map[5];
+  const diff = Math.abs(m - d);
+
+  if (diff === 0 || diff === 4) {
+    return { ...base, signal: "GREEN", label: "अनुकूल दिन" };
+  }
+  if (diff === 2 || diff === 6) {
+    return { ...base, signal: "AMBER", label: "मध्यम / संतुलित दिन" };
+  }
+  return { ...base, signal: "RED", label: "सतर्क रहें — धीमा दिन" };
+}
+    
     function downloadCleanStatusCard() {
       const pack = langPacks[getActiveLang()] || langPacks.hi;
       const c = document.getElementById("cleanStatusCanvas");
