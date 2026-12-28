@@ -1,4 +1,4 @@
-(function () {
+function () {
   async function exportStatusCardPng() {
     const box = document.querySelector(".status-frame");
     if (!box) {
