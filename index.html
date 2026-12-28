@@ -923,17 +923,26 @@ document.getElementById("saveCardPngBtn").onclick = () => {
 
   // डाउनलोड फ़ंक्शन
   const saveNow = () => {
-    try {
-      const a = document.createElement("a");
-      a.download = `shubh-shagun-${tKey}-card.png`;
-      a.href = c.toDataURL("image/png");
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-    } catch (_) {
-      alert("सुरक्षा कारणों से डाउनलोड ब्लॉक हुआ, कृपया स्क्रीनशॉट लें!");
-    }
-  };
+  try {
+    c.toBlob((blob) => {
+      if (blob) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.download = `shubh-shagun-${tKey}.png`;
+        a.href = url;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      } else {
+        window.open(c.toDataURL("image/png"), "_blank");
+      }
+    }, "image/png");
+  } catch (_) {
+    window.open(c.toDataURL("image/png"), "_blank");
+  }
+};
+  
 
   // फ़ोटो जोड़ने की प्रक्रिया
   if (CARD_PHOTO_DATA) {
