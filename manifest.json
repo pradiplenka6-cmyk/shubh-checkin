@@ -1,0 +1,17 @@
+{
+  "name": "आज का शुभ मार्गदर्शन",
+  "short_name": "ShubhCheck",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071207",
+  "theme_color": "#d4af37",
+  "icons": [
+    {
+      "src": "./1798448221934.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
