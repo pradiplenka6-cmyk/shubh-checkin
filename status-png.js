@@ -50,53 +50,62 @@
     }
   };
 
-  function findControlsAnchor(card) {
-    const colorRow = Array.from(document.querySelectorAll("label, div, p, span")).find(
-      (el) => (el.textContent || "").trim().includes("कार्ड का कलर चुनें")
+  function findCard() {
+    return (
+      document.getElementById("statusCard") ||
+      document.querySelector(".status-card") ||
+      document.querySelector(".card-preview") ||
+      document.body
+    );
+  }
+
+  function findAnchor(card) {
+    const nodes = Array.from(document.querySelectorAll("label, div, p, span"));
+    const colorRow = nodes.find((el) =>
+      (el.textContent || "").includes("कार्ड का कलर चुनें")
     );
     if (colorRow) {
-      const box = colorRow.closest(".controls > div");
+      const box = colorRow.closest(".controls > div") || colorRow.parentElement;
       if (box) return { el: box, pos: "afterend" };
-      if (colorRow.parentElement) return { el: colorRow.parentElement, pos: "afterend" };
     }
-    const controls = document.querySelector(".controls");
-    if (controls) return { el: controls, pos: "beforeend" };
-    return { el: card, pos: "beforebegin" };
+    if (card && card !== document.body) {
+      return { el: card, pos: "afterend" };
+    }
+    return { el: document.body, pos: "beforeend" };
   }
 
   function applyLang(lang, card) {
     const t = I18N[lang] || I18N.hi;
-    const titleEl = document.getElementById("shagunPanelTitle");
-    const langLblEl = document.getElementById("shagunLangLabel");
+    const setText = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+    setText("shagunPanelTitle", t.panelTitle);
+    setText("shagunLangLabel", t.langLabel);
+    setText("makeVoiceQrBtn", t.makeQr);
+    setText("uploadVoiceQrLabel", t.uploadQr);
+    setText("downloadShagunCardPngBtn", t.downloadPng);
+
     const linkInput = document.getElementById("voiceQrLinkInput");
-    const makeBtn = document.getElementById("makeVoiceQrBtn");
-    const uploadLbl = document.getElementById("uploadVoiceQrLabel");
-    const dlBtn = document.getElementById("downloadShagunCardPngBtn");
-
-    if (titleEl) titleEl.textContent = t.panelTitle;
-    if (langLblEl) langLblEl.textContent = t.langLabel;
     if (linkInput) linkInput.placeholder = t.qrPlaceholder;
-    if (makeBtn) makeBtn.textContent = t.makeQr;
-    if (uploadLbl) uploadLbl.textContent = t.uploadQr;
-    if (dlBtn) dlBtn.textContent = t.downloadPng;
 
-    const cardTitle = card.querySelector(".card-title");
-    const qrCaption = card.querySelector(".qr-caption");
-    if (cardTitle) cardTitle.textContent = t.cardTitle;
-    if (qrCaption) qrCaption.textContent = t.qrCaption;
+    if (card) {
+      const cardTitle = card.querySelector(".card-title");
+      const qrCaption = card.querySelector(".qr-caption");
+      if (cardTitle) cardTitle.textContent = t.cardTitle;
+      if (qrCaption) qrCaption.textContent = t.qrCaption;
+    }
   }
 
   function initShagunTools() {
-    const card = document.getElementById("statusCard") || document.querySelector(".status-card");
-    if (!card || document.getElementById("shagunQrPngPanel")) return;
-
-    const anchor = findControlsAnchor(card);
-    if (!anchor || !anchor.el) return;
+    if (document.getElementById("shagunQrPngPanel")) return;
+    const card = findCard();
+    const anchor = findAnchor(card);
 
     const panel = document.createElement("div");
     panel.id = "shagunQrPngPanel";
     panel.style.cssText =
-      "margin-top:12px;padding:12px;border-radius:14px;border:1px solid rgba(212,175,55,0.55);background:#121524;display:flex;flex-direction:column;gap:10px;";
+      "margin:12px 0;padding:12px;border-radius:14px;border:1px solid rgba(212,175,55,0.65);background:#121524;display:flex;flex-direction:column;gap:10px;position:relative;z-index:5;";
 
     panel.innerHTML = `
       <div id="shagunPanelTitle" style="font-weight:700;color:#f3d27a;font-size:14px;">भाषा, Voice QR व PNG डाउनलोड</div>
@@ -128,14 +137,20 @@
       </button>
     `;
 
-    anchor.el.insertAdjacentElement(anchor.pos, panel);
+    try {
+      anchor.el.insertAdjacentElement(anchor.pos, panel);
+    } catch (_) {
+      document.body.appendChild(panel);
+    }
 
     const langSelect = document.getElementById("shagunLangSelect");
-    const qrBox = card.querySelector(".qr-box");
     const linkInput = document.getElementById("voiceQrLinkInput");
     const makeQrBtn = document.getElementById("makeVoiceQrBtn");
     const fileInput = document.getElementById("uploadVoiceQrFile");
     const dlBtn = document.getElementById("downloadShagunCardPngBtn");
+
+    const getQrBox = () =>
+      (card && card.querySelector(".qr-box")) || document.querySelector(".qr-box");
 
     langSelect.addEventListener("change", () => applyLang(langSelect.value, card));
 
@@ -143,6 +158,7 @@
       const t = I18N[langSelect.value] || I18N.hi;
       const val = (linkInput.value || "").trim();
       if (!val) return alert(t.needLink);
+      const qrBox = getQrBox();
       const qrUrl =
         "https://api.qrserver.com/v1/create-qr-code/?size=260x260&data=" +
         encodeURIComponent(val);
@@ -153,6 +169,7 @@
 
     fileInput.addEventListener("change", () => {
       const file = fileInput.files && fileInput.files[0];
+      const qrBox = getQrBox();
       if (!file || !qrBox) return;
       const reader = new FileReader();
       reader.onload = (e) => {
@@ -163,10 +180,14 @@
 
     dlBtn.addEventListener("click", async () => {
       const t = I18N[langSelect.value] || I18N.hi;
+      const target =
+        document.getElementById("statusCard") ||
+        document.querySelector(".status-card") ||
+        card;
       if (typeof html2canvas !== "function") return alert(t.noHtml2Canvas);
       try {
-        const bg = getComputedStyle(card).backgroundColor || "#0c0d14";
-        const canvas = await html2canvas(card, {
+        const bg = getComputedStyle(target).backgroundColor || "#0c0d14";
+        const canvas = await html2canvas(target, {
           scale: 2,
           useCORS: true,
           backgroundColor: bg
@@ -197,4 +218,5 @@
   } else {
     initShagunTools();
   }
+  setTimeout(initShagunTools, 800);
 })();
