@@ -1,6 +1,7 @@
 {
-  "name": "आज का शुभ मार्गदर्शन",
-  "short_name": "ShubhCheck",
+    "name": "आज का शुभ मार्गदर्शन",
+  "short_name": "Hind Astro",
+  
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
