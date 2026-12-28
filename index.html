@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#f59e0b" />
+  <title>Shubh Check-In — Daily Guidance</title>
+  <style>
+    :root{--bg:#0b1120;--card:#151f33;--soft:#1e293b;--gold:#f59e0b;--gold2:#fde68a;--text:#f8fafc;--muted:#94a3b8;--green:#10b981;--amber:#f59e0b;--red:#ef4444}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:radial-gradient(circle at top,#1e293b,var(--bg));color:var(--text);padding:16px;min-height:100vh}
+    .wrap{max-width:500px;margin:0 auto}
+    .card{background:var(--card);border:1px solid #334155;border-radius:16px;padding:18px;margin-top:12px}
+    .top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+    h1{margin:0;font-size:21px;color:var(--gold2)}
+    .badge{background:rgba(245,158,11,.16);border:1px solid var(--gold);color:var(--gold2);padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700}
+    p.sub{margin:6px 0 0;color:var(--muted);font-size:13px}
+    label{display:block;margin-top:12px;font-size:13px;color:#cbd5e1}
+    input,select,button{width:100%;margin-top:6px;padding:12px;border-radius:10px;border:1px solid #475569;background:#0b132b;color:#fff;font-size:15px}
+    button.primary{background:var(--gold);color:#0f172a;border:0;font-weight:800;cursor:pointer;margin-top:16px}
+    button.sec{background:var(--soft);border:1px solid #64748b;cursor:pointer;margin-top:10px;font-weight:600}
+    .signal{padding:14px;border-radius:12px;font-weight:800;font-size:16px;margin-bottom:12px}
+    .ok{background:rgba(16,185,129,.16);border:1px solid var(--green);color:#6ee7b7}
+    .mid{background:rgba(245,158,11,.16);border:1px solid var(--amber);color:#fde68a}
+    .warn{background:rgba(239,68,68,.16);border:1px solid var(--red);color:#fca5a5}
+    .meta{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+    .box{background:#0b132b;border:1px solid #334155;border-radius:12px;padding:10px}
+    .box small{display:block;color:var(--muted);font-size:11px}
+    .box strong{font-size:14px;color:var(--gold2)}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+    .cell{background:#0b132b;border:1px solid #334155;border-radius:10px;padding:14px 6px;text-align:center;font-weight:800;font-size:18px;color:var(--gold2)}
+    .cell.empty{color:#475569}
+    .hidden{display:none}
+    .status-box{background:linear-gradient(160deg,#121829,#2a1f14);border:2px solid var(--gold);border-radius:16px;padding:18px;text-align:center;margin-top:14px}
+    .om-ring{width:84px;height:84px;margin:0 auto 8px;border-radius:50%;background:rgba(245,158,11,.18);border:1px solid var(--gold2);display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--gold2)}
+    .err{color:#fca5a5;font-size:13px;margin-top:8px}
+    .ok-msg{color:#6ee7b7;font-size:12px;margin-top:6px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="top">
+        <h1 id="tTitle">✨ आज का शुभ मार्गदर्शन</h1>
+        <span class="badge" id="streakBadge">🔥 1-Day Streak</span>
+      </div>
+      <p class="sub" id="tSub">DOB के हिसाब से सिग्नल, इष्ट/मंत्र, लो शु ग्रिड और WhatsApp कार्ड</p>
+
+      <label id="tLangLbl">भाषा / Language</label>
+      <select id="lang">
+        <option value="hi">हिन्दी</option>
+        <option value="en">English</option>
+        <option value="or">ଓଡ଼ିଆ</option>
+        <option value="mr">मराठी</option>
+      </select>
+
+      <label id="tNameLbl">नाम (Optional)</label>
+      <input id="name" value="Rahul" placeholder="Name" />
+
+      <label id="tDobLbl">जन्मतिथि (DOB)</label>
+      <input id="dob" type="date" value="1999-09-25" />
+
+      <label id="tCodeLbl">Unlock Code (Optional — Name + Last 4 digits)</label>
+      <input id="code" placeholder="e.g. RAHU9925" />
+
+      <button class="primary" id="startBtn" type="button">आज का चेक-इन शुरू करें 🔮</button>
+      <div class="err" id="errMsg"></div>
+      <div class="ok-msg" id="unlockMsg"></div>
+    </div>
+
+    <div class="card hidden" id="resultCard">
+      <div class="signal" id="signalBox"></div>
+      <div id="baniText" style="font-size:14px;line-height:1.5;color:#e2e8f0"></div>
+
+      <div class="meta">
+        <div class="box"><small id="lblMul">मूलांक / भाग्यांक</small><strong id="valMul">-</strong></div>
+        <div class="box"><small id="lblCol">शुभ रंग / अंक</small><strong id="valCol">-</strong></div>
+        <div class="box"><small id="lblDeity">इष्ट / देवता</small><strong id="valDeity">-</strong></div>
+        <div class="box"><small id="lblHour">पावर आवर</small><strong id="valHour">-</strong></div>
+      </div>
+
+      <label style="margin-top:14px" id="lblGrid">Lo Shu Grid (DOB)</label>
+      <div class="grid" id="gridBox"></div>
+
+      <div class="status-box" id="waCard">
+        <div class="om-ring" id="cardSymbol">ॐ</div>
+        <div id="cardDeity" style="font-size:13px;color:#fde68a;letter-spacing:.5px"></div>
+        <div id="cardName" style="font-size:20px;font-weight:800;margin-top:6px"></div>
+        <div id="cardSignal" style="font-size:14px;font-weight:700;margin-top:6px"></div>
+        <div id="cardMantra" style="font-size:13px;color:#e2e8f0;margin-top:8px"></div>
+        <small style="color:#94a3b8;display:block;margin-top:10px">Privacy-safe WhatsApp Status Card (DOB & Grid hidden)</small>
+      </div>
+
+      <button class="sec" id="saveCardBtn" type="button">📥 Status Card Image Save करें (PNG)</button>
+      <button class="sec" id="waBtn" type="button">📲 WhatsApp Status / Share भेजें</button>
+    </div>
+  </div>
+
+  <script>
+    const LANG = {
+      hi: {
+        title:"✨ आज का शुभ मार्गदर्शन", sub:"DOB के हिसाब से सिग्नल, इष्ट/मंत्र, लो शु ग्रिड और WhatsApp कार्ड",
+        btn:"आज का चेक-इन शुरू करें 🔮", mul:"मूलांक / भाग्यांक", col:"शुभ रंग / अंक", deity:"इष्ट / देवता", hour:"पावर आवर",
+        grid:"Lo Shu Grid (DOB)", green:"🟢 GREEN SIGNAL — आज कदम आगे बढ़ाएँ", amber:"🟡 AMBER SIGNAL — सोच-समझकर चलें", red:"🔴 RED SIGNAL — बड़े फैसले टालें",
+        banis:["अनुशासन और शांत मन आज सबसे बड़ा हथियार है।","छोटी शुरुआत आज बड़ा असर दिखाएगी।","जल्दबाज़ी नहीं, सही समय का चुनाव करें।","वादा कम करें, काम पूरा दिखाएँ।"]
+      },
+      en: {
+        title:"✨ Daily Shubh Check-In", sub:"DOB-based signal, deity & mantra, Lo Shu grid & WhatsApp card",
+        btn:"Start Today's Check-In 🔮", mul:"Mulank / Bhagyank", col:"Lucky Color / No.", deity:"Deity / Focus", hour:"Power Hour",
+        grid:"Lo Shu Grid (DOB)", green:"🟢 GREEN SIGNAL — Move ahead cleanly", amber:"🟡 AMBER SIGNAL — Proceed with care", red:"🔴 RED SIGNAL — Pause big decisions",
+        banis:["Discipline and calm focus win today.","A small step today compounds fast.","Timing beats speed.","Let work speak louder than words."]
+      },
+      or: {
+        title:"✨ ଆଜିର ଶୁଭ ମାର୍ଗଦର୍ଶନ", sub:"DOB ଅନୁସାରେ ସିଗନାଲ୍, ଇଷ୍ଟ/ମନ୍ତ୍ର, ଲୋ ଶୁ ଗ୍ରିଡ୍ ଓ କାର୍ଡ",
+        btn:"ଆଜିର ଚେକ୍-ଇନ୍ ଆରମ୍ଭ କରନ୍ତୁ 🔮", mul:"ମୂଳାଙ୍କ / ଭାଗ୍ୟାଙ୍କ", col:"ଶୁଭ ରଙ୍ଗ / ଅଙ୍କ", deity:"ଇଷ୍ଟ / ଦେବତା", hour:"ପାୱାର୍ ଆୱାର୍",
+        grid:"Lo Shu Grid (DOB)", green:"🟢 GREEN SIGNAL — ଆଗକୁ ବଢ଼ନ୍ତୁ", amber:"🟡 AMBER SIGNAL — ସତର୍କ ରହି କାମ କରନ୍ତୁ", red:"🔴 RED SIGNAL — ବଡ଼ ନିଷ୍ପତ୍ତି ଟାଳନ୍ତୁ",
+        banis:["ଶୃଙ୍ଖଳା ଓ ଶାନ୍ତ ମନ ଆଜିର ଶକ୍ତି।","ଛୋଟ ଆରମ୍ଭ ବଡ଼ ଫଳ ଦେବ।","ଧୈର୍ଯ୍ୟ ରଖନ୍ତୁ।","କାମରେ ପ୍ରମାଣ ଦିଅନ୍ତୁ।"]
+      },
+      mr: {
+        title:"✨ आजचे शुभ मार्गदर्शन", sub:"DOB नुसार सिग्नल, इष्ट/मंत्र, लो शू ग्रिड आणि कार्ड",
+        btn:"आजचा चेक-इन सुरू करा 🔮", mul:"मूलांक / भाग्यांक", col:"शुभ रंग / अंक", deity:"इष्ट / देवता", hour:"पॉवर अवर",
+        grid:"Lo Shu Grid (DOB)", green:"🟢 GREEN SIGNAL — पुढे पाऊल टाका", amber:"🟡 AMBER SIGNAL — विचारपूर्वक निर्णय घ्या", red:"🔴 RED SIGNAL — मोठे निर्णय टाळा",
+        banis:["शिस्त आणि शांत मन आजची ताकद आहे.","लहान पाऊल मोठा बदल घडवेल.","घाई टाळा.","कामातून उत्तर द्या."]
+      }
+    };
+
+    const DEITIES = {
+      1:{name:"सूर्य देव",symbol:"☀",mantra:"ॐ घृणिः सूर्याय नमः",color:"सुनहरा / केसरिया",hour:"06:30–07:45"},
+      2:{name:"शिव-पार्वती",symbol:"ॐ",mantra:"ॐ नमः शिवाय",color:"सफ़ेद / क्रीम",hour:"07:00–08:15"},
+      3:{name:"भगवान विष्णु",symbol:"ॐ",mantra:"ॐ नमो भगवते वासुदेवाय",color:"पीला / हल्दी",hour:"08:00–09:30"},
+      4:{name:"माँ दुर्गा",symbol:"ॐ",mantra:"ॐ दुं दुर्गायै नमः",color:"नीला / फिरोज़ी",hour:"09:00–10:15"},
+      5:{name:"गणेश जी",symbol:"ॐ",mantra:"ॐ गं गणपतये नमः",color:"हरा / पन्ना",hour:"07:30–09:00"},
+      6:{name:"महालक्ष्मी",symbol:"ॐ",mantra:"ॐ श्रीं महालक्ष्म्यै नमः",color:"गुलाबी / क्रीम",hour:"18:00–19:15"},
+      7:{name:"केदारनाथ / शिव",symbol:"ॐ",mantra:"ॐ त्र्यम्बकं यजामहे",color:"स्लेटी / हल्का नीला",hour:"05:30–06:45"},
+      8:{name:"शनिदेव / हनुमान",symbol:"ॐ",mantra:"ॐ हं हनुमते नमः",color:"गहरा नीला / काला",hour:"17:30–18:45"},
+      9:{name:"हनुमान जी",symbol:"ॐ",mantra:"ॐ श्री हनुमते नमः",color:"लाल / सिंदूरी",hour:"06:00–07:30"}
+    };
+
+    let LAST_STATE = null;
+
+    function reduceSingle(num){
+      let n = String(num).replace(/\D/g,"").split("").reduce((a,b)=>a+Number(b),0);
+      while(n>9) n = String(n).split("").reduce((a,b)=>a+Number(b),0);
+      return n || 9;
+    }
+
+    function updateStreak(){
+      const today = new Date().toISOString().slice(0,10);
+      const last = localStorage.getItem("shubh_last_day");
+      let count = Number(localStorage.getItem("shubh_streak") || "1");
+      if(last !== today){
+        const y = new Date(Date.now() - 86400000).toISOString().slice(0,10);
+        count = (last === y) ? count + 1 : 1;
+        localStorage.setItem("shubh_last_day", today);
+        localStorage.setItem("shubh_streak", String(count));
+      }
+      document.getElementById("streakBadge").textContent = `🔥 ${count}-Day Streak`;
+    }
+
+    function applyLang(){
+      const L = LANG[document.getElementById("lang").value] || LANG.hi;
+      document.getElementById("tTitle").textContent = L.title;
+      document.getElementById("tSub").textContent = L.sub;
+      document.getElementById("startBtn").textContent = L.btn;
+      document.getElementById("lblMul").textContent = L.mul;
+      document.getElementById("lblCol").textContent = L.col;
+      document.getElementById("lblDeity").textContent = L.deity;
+      document.getElementById("lblHour").textContent = L.hour;
+      document.getElementById("lblGrid").textContent = L.grid;
+    }
+
+    function checkUnlock(name, dob, code){
+      const cleanCode = (code || "").trim().toUpperCase();
+      if(!cleanCode) return "";
+      const digits = (dob || "").replace(/\D/g,"");
+      const last4 = digits.slice(-4);
+      const prefix = (name || "").replace(/[^A-Za-z]/g,"").slice(0,4).toUpperCase();
+      const valid = (prefix && cleanCode.startsWith(prefix) && cleanCode.endsWith(last4)) || cleanCode.endsWith(last4);
+      return valid ? "✅ Unlock Code Verified" : "ℹ️ Custom code noted";
+    }
+
+    function runCheckin(){
+      const err = document.getElementById("errMsg");
+      err.textContent = "";
+      const langKey = document.getElementById("lang").value;
+      const L = LANG[langKey] || LANG.hi;
+      const name = (document.getElementById("name").value || "Guest").trim();
+      const dob = document.getElementById("dob").value || "1999-09-25";
+      const code = document.getElementById("code").value;
+
+      const parts = dob.split("-");
+      const mulank = reduceSingle(parts[2] || 1);
+      const bhagyank = reduceSingle(dob.replace(/\D/g,""));
+      const dayNum = reduceSingle(new Date().getDate());
+      const score = (mulank * 3 + dayNum * 5 + bhagyank) % 9;
+
+      let signalType = "amber", signalText = L.amber;
+      if(score === 0 || score === 1 || score === 4 || score === 6){ signalType = "ok"; signalText = L.green; }
+      else if(score === 2 || score === 7){ signalType = "warn"; signalText = L.red; }
+
+      const deity = DEITIES[mulank] || DEITIES[1];
+      const bani = L.banis[(mulank + new Date().getDate()) % L.banis.length];
+
+      document.getElementById("unlockMsg").textContent = checkUnlock(name, dob, code);
+
+      const sigEl = document.getElementById("signalBox");
+      sigEl.className = "signal " + signalType;
+      sigEl.textContent = signalText;
+
+      document.getElementById("baniText").textContent = bani;
+      document.getElementById("valMul").textContent = `${mulank} / ${bhagyank}`;
+      document.getElementById("valCol").textContent = `${deity.color} • ${mulank}`;
+      document.getElementById("valDeity").textContent = deity.name;
+      document.getElementById("valHour").textContent = deity.hour;
+
+      const digits = dob.replace(/\D/g,"").split("");
+      const layout = [4,9,2,3,5,7,8,1,6];
+      const grid = document.getElementById("gridBox");
+      grid.innerHTML = "";
+      layout.forEach(num => {
+        const cnt = digits.filter(d => Number(d) === num).length;
+        const div = document.createElement("div");
+        div.className = "cell" + (cnt ? "" : " empty");
+        div.textContent = cnt ? String(num).repeat(cnt) : "·";
+        grid.appendChild(div);
+      });
+
+      document.getElementById("cardSymbol").textContent = deity.symbol;
+      document.getElementById("cardDeity").textContent = deity.name;
+      document.getElementById("cardName").textContent = name;
+      document.getElementById("cardSignal").textContent = signalText;
+      document.getElementById("cardMantra").textContent = deity.mantra;
+
+      LAST_STATE = { name, signalText, deity, bani };
+      document.getElementById("resultCard").classList.remove("hidden");
+      document.getElementById("resultCard").scrollIntoView({behavior:"smooth",block:"nearest"});
+    }
+
+    function downloadCardPNG(){
+      if(!LAST_STATE) return;
+      const c = document.createElement("canvas");
+      c.width = 720; c.height = 1280;
+      const ctx = c.getContext("2d");
+      const g = ctx.createLinearGradient(0,0,720,1280);
+      g.addColorStop(0,"#0b1120"); g.addColorStop(1,"#2b1e12");
+      ctx.fillStyle = g; ctx.fillRect(0,0,720,1280);
+
+      ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 10;
+      ctx.strokeRect(32,32,656,1216);
+
+      ctx.fillStyle = "rgba(245,158,11,0.18)";
+      ctx.beginPath(); ctx.arc(360,340,115,0,Math.PI*2); ctx.fill();
+
+      ctx.fillStyle = "#fde68a"; ctx.textAlign = "center";
+      ctx.font = "bold 110px sans-serif";
+      ctx.fillText(LAST_STATE.deity.symbol, 360, 380);
+
+      ctx.font = "bold 36px sans-serif";
+      ctx.fillText(LAST_STATE.deity.name, 360, 535);
+
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 52px sans-serif";
+      ctx.fillText(LAST_STATE.name, 360, 620);
+
+      ctx.fillStyle = "#6ee7b7"; ctx.font = "bold 30px sans-serif";
+      ctx.fillText(LAST_STATE.signalText, 360, 710);
+
+      ctx.fillStyle = "#fde68a"; ctx.font = "28px sans-serif";
+      ctx.fillText(LAST_STATE.deity.mantra, 360, 810);
+
+      ctx.fillStyle = "#94a3b8"; ctx.font = "22px sans-serif";
+      ctx.fillText("Shubh Check-In • Privacy-Safe Status Card", 360, 1160);
+
+      const a = document.createElement("a");
+      a.download = "shubh-status-card.png";
+      a.href = c.toDataURL("image/png");
+      a.click();
+    }
+
+    function shareWhatsApp(){
+      if(!LAST_STATE) return;
+      const text = `${LAST_STATE.deity.symbol} *${LAST_STATE.name}*\n${LAST_STATE.signalText}\n${LAST_STATE.deity.name} — ${LAST_STATE.deity.mantra}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+    }
+
+    document.getElementById("lang").addEventListener("change", applyLang);
+    document.getElementById("startBtn").addEventListener("click", runCheckin);
+    document.getElementById("saveCardBtn").addEventListener("click", downloadCardPNG);
+    document.getElementById("waBtn").addEventListener("click", shareWhatsApp);
+
+    updateStreak();
+    applyLang();
+  </script>
+</body>
+</html>
