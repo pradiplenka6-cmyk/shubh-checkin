@@ -571,86 +571,360 @@ document.getElementById("makeCardBtn").onclick = renderCard;
 document.getElementById("saveCardPngBtn").onclick = () => {
   const l = document.getElementById("lang").value;
   const L = LANG[l] || LANG.hi;
-  const T = THEMES[document.getElementById("cardTheme").value] || THEMES.pista;
+  const tKey = document.getElementById("cardTheme").value || "pista";
+  const T = THEMES[tKey] || THEMES.pista;
   const fromName = (document.getElementById("name").value || "Pradipta Kumar Lenka").trim();
   const toName = (document.getElementById("toName").value || "Manisha & Family").trim();
   const occLabel = L.occMap[document.getElementById("occ").value] || "";
-  const msg = document.getElementById("giftMsg").value.trim();
+  const msg = (document.getElementById("giftMsg").value || "").trim();
   const voice = (document.getElementById("voiceUrl").value || "").trim();
 
   const c = document.createElement("canvas");
-  c.width = 1200; c.height = 800;
+  c.width = 1200;
+  c.height = 800;
   const ctx = c.getContext("2d");
 
-  const g = ctx.createLinearGradient(0, 0, 1200, 800);
-  g.addColorStop(0, T.c1); g.addColorStop(1, T.c2);
-  ctx.fillStyle = g; ctx.fillRect(0, 0, 1200, 800);
-
-  ctx.strokeStyle = T.border; ctx.lineWidth = 12;
-  ctx.strokeRect(30, 30, 1140, 740);
-
-  ctx.fillStyle = T.accent; ctx.font = "bold 42px sans-serif"; ctx.textAlign = "center";
-  ctx.fillText(L.cardTitle, 600, 106);
-
-  // QR बॉक्स (CORS-safe)
-  ctx.fillStyle = "#ffffff"; ctx.fillRect(85, 170, 270, 310);
-  ctx.strokeStyle = T.border; ctx.lineWidth = 6; ctx.strokeRect(85, 170, 270, 310);
-  ctx.fillStyle = "#0f172a"; ctx.font = "bold 24px sans-serif";
-  ctx.fillText("VOICE QR", 220, 270);
-  ctx.font = "18px sans-serif";
-  ctx.fillText(voice ? voice.slice(0, 24) : "Scan / Link Attached", 220, 315);
-  ctx.font = "bold 20px sans-serif";
-  ctx.fillText(L.scan, 220, 445);
-
-  // ₹ कैश स्लॉट
-  ctx.setLineDash([14, 10]); ctx.strokeStyle = T.accent; ctx.lineWidth = 5;
-  ctx.strokeRect(395, 180, 440, 290); ctx.setLineDash([]);
-  ctx.fillStyle = T.accent; ctx.font = "bold 96px sans-serif";
-  ctx.fillText("₹", 615, 312);
-  ctx.font = "bold 26px sans-serif";
-  ctx.fillText(L.cash, 615, 405);
-
-  // फ़ोटो रिंग बॉर्डर
-  ctx.beginPath(); ctx.arc(995, 325, 105, 0, Math.PI * 2);
-  ctx.strokeStyle = T.border; ctx.lineWidth = 8; ctx.stroke();
-
-  // टेक्स्ट लाइनें
-  ctx.textAlign = "left"; ctx.fillStyle = "#fefce8"; ctx.font = "bold 30px sans-serif";
-  ctx.fillText(`${L.to}: ${toName}`, 85, 555);
-  ctx.fillText(`${L.from}: ${fromName}`, 620, 555);
-  ctx.fillText(`${L.occ}: ${occLabel}`, 85, 612);
-  ctx.fillText(msg, 85, 668);
-
-  // रिबन
-  ctx.fillStyle = T.border; ctx.fillRect(260, 702, 680, 46);
-  ctx.fillStyle = "#0f172a"; ctx.font = "bold 24px sans-serif"; ctx.textAlign = "center";
-  ctx.fillText(L.ribbon, 600, 733);
-
-  const triggerSave = () => {
-    const url = c.toDataURL("image/png");
-    const a = document.createElement("a");
-    a.download = "shubh-shagun-card-3x2.png";
-    a.href = url;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+  // 1. शाही सुनहरे रंग (Gold Foil Gradients)
+  const gold = (x0, y0, x1, y1) => {
+    const g = ctx.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, "#fdf0cd");
+    g.addColorStop(0.2, "#e5c060");
+    g.addColorStop(0.4, "#b98e2f");
+    g.addColorStop(0.6, "#f6df98");
+    g.addColorStop(0.8, "#cda03e");
+    g.addColorStop(1, "#815911");
+    return g;
   };
 
+  const darkGold = (x0, y0, x1, y1) => {
+    const g = ctx.createLinearGradient(x0, y0, x1, y1);
+    g.addColorStop(0, "#b88a22");
+    g.addColorStop(0.5, "#825a0e");
+    g.addColorStop(1, "#543702");
+    return g;
+  };
+
+  // गोलाकार आयत बनाने का फ़ंक्शन
+  const rRect = (x, y, w, h, r) => {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  };
+
+  // 2. रॉयल बैकग्राउंड और बॉर्डर
+  const radGrad = ctx.createRadialGradient(600, 400, 100, 600, 400, 850);
+  radGrad.addColorStop(0, T.c1);
+  radGrad.addColorStop(0.65, T.c2);
+  radGrad.addColorStop(1, "#071207"); // गहरा विगनेट इफ़ेक्ट
+  ctx.fillStyle = radGrad;
+  ctx.fillRect(0, 0, 1200, 800);
+
+  // बाहरी अलंकृत सोने की फ़्रेम (3D Embossed Border)
+  ctx.save();
+  ctx.shadowColor = "rgba(0, 0, 0, 0.6)";
+  ctx.shadowBlur = 15;
+  ctx.strokeStyle = gold(30, 30, 1170, 770);
+  ctx.lineWidth = 14;
+  rRect(25, 25, 1150, 750, 24);
+  ctx.stroke();
+  ctx.restore();
+
+  // अंदरूनी बारीक नक्काशी वाली पट्टी
+  ctx.strokeStyle = "rgba(253, 240, 205, 0.45)";
+  ctx.lineWidth = 2;
+  rRect(38, 38, 1124, 724, 18);
+  ctx.stroke();
+
+  ctx.strokeStyle = gold(46, 46, 1154, 754);
+  ctx.lineWidth = 4;
+  rRect(46, 46, 1108, 708, 16);
+  ctx.stroke();
+
+  // चारों कोनों पर फ़्लोरल नक्काशी (Corner Ornaments)
+  const drawCorner = (cx, cy, rot) => {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(rot);
+    ctx.strokeStyle = gold(-20, -20, 20, 20);
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, 24, 0, Math.PI / 2);
+    ctx.stroke();
+    // फूल का पत्ता
+    ctx.fillStyle = gold(-10, -10, 15, 15);
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.quadraticCurveTo(20, -5, 30, 30); ctx.quadraticCurveTo(-5, 20, 0, 0);
+    ctx.fill();
+    ctx.restore();
+  };
+  drawCorner(55, 55, 0);
+  drawCorner(1145, 55, Math.PI / 2);
+  drawCorner(1145, 745, Math.PI);
+  drawCorner(55, 745, Math.PI * 1.5);
+
+  // गेंदे की माला (Marigold Garland Art)
+  const drawGarland = (x0, y0, x1, y1, bends) => {
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.3)";
+    ctx.shadowBlur = 4;
+    for (let i = 0; i <= bends; i++) {
+      const t = i / bends;
+      const x = x0 + (x1 - x0) * t;
+      const y = y0 + Math.sin(t * Math.PI) * 28;
+      ctx.beginPath();
+      ctx.arc(x, y, 9, 0, Math.PI * 2);
+      ctx.fillStyle = i % 2 === 0 ? "#f59e0b" : "#ea580c"; // नारंगी-पीला गेंदा
+      ctx.fill();
+      ctx.strokeStyle = "#b45309";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+  drawGarland(65, 135, 220, 135, 16);
+  drawGarland(980, 135, 1135, 135, 14);
+
+  // 3. शीर्ष हेडर: शुभ शगुन (Shubh Shagun Banner)
+  ctx.save();
+  ctx.shadowColor = "rgba(0, 0, 0, 0.45)";
+  ctx.shadowBlur = 12;
+  ctx.shadowOffsetY = 4;
+  ctx.fillStyle = "rgba(12, 35, 16, 0.55)";
+  rRect(230, 64, 740, 84, 42);
+  ctx.fill();
+  ctx.strokeStyle = gold(230, 64, 970, 148);
+  ctx.lineWidth = 5;
+  ctx.stroke();
+  ctx.restore();
+
+  // मंगल कलश (Sacred Kalash Icons)
+  const drawKalash = (kx, ky) => {
+    ctx.save();
+    ctx.fillStyle = gold(kx - 25, ky - 25, kx + 25, ky + 25);
+    // कलश का घड़ा
+    ctx.beginPath();
+    ctx.arc(kx, ky + 12, 18, 0, Math.PI * 2);
+    ctx.fill();
+    // कलश का मुख व नारियल
+    ctx.fillRect(kx - 14, ky - 10, 28, 6);
+    ctx.beginPath();
+    ctx.moveTo(kx - 14, ky - 10); ctx.lineTo(kx, ky - 26); ctx.lineTo(kx + 14, ky - 10);
+    ctx.closePath();
+    ctx.fill();
+    // स्वस्तिक चिह्न
+    ctx.fillStyle = "#991b1b";
+    ctx.font = "bold 14px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("卐", kx, ky + 16);
+    ctx.restore();
+  };
+  drawKalash(275, 102);
+  drawKalash(925, 102);
+
+  // शीर्ष मुख्य टेक्स्ट
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.6)";
+  ctx.shadowBlur = 8;
+  ctx.shadowOffsetY = 2;
+  ctx.fillStyle = "#fff8da";
+  ctx.font = "bold 38px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(L.cardTitle, 600, 118);
+  ctx.restore();
+
+  // 4. बाएँ: रॉयल QR बॉक्स (Rich QR Panel)
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.5)";
+  ctx.shadowBlur = 14;
+  ctx.fillStyle = "rgba(10, 30, 15, 0.35)";
+  rRect(84, 192, 305, 410, 20);
+  ctx.fill();
+  ctx.strokeStyle = gold(84, 192, 389, 602);
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  // सफ़ेद QR कंटेनर
+  ctx.fillStyle = "#ffffff";
+  rRect(108, 222, 257, 257, 14);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(185, 142, 47, 0.4)";
+  ctx.stroke();
+
+  // QR टेक्स्ट
+  ctx.fillStyle = "#0f172a";
+  ctx.font = "bold 23px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("VOICE QR", 236, 325);
+  ctx.font = "15px sans-serif";
+  ctx.fillStyle = "#475569";
+  ctx.fillText(voice ? voice.slice(0, 26) : "Scan / Attached", 236, 362);
+
+  ctx.fillStyle = "#fefce8";
+  ctx.font = "bold 20px sans-serif";
+  ctx.fillText(L.scan, 236, 532);
+  ctx.font = "14px sans-serif";
+  ctx.fillStyle = "#fde047";
+  ctx.fillText("Audio Greeting Card", 236, 562);
+  ctx.restore();
+
+  // 5. बीच में: सुनहरे फूलों वाला 3D शगुन लिफ़ाफ़ा (Rich 3D Envelope)
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.55)";
+  ctx.shadowBlur = 18;
+  ctx.shadowOffsetY = 6;
+  const envG = ctx.createLinearGradient(430, 192, 835, 412);
+  envG.addColorStop(0, T.c1);
+  envG.addColorStop(0.5, T.c2);
+  envG.addColorStop(1, "#071207");
+  ctx.fillStyle = envG;
+  rRect(430, 192, 405, 220, 18);
+  ctx.fill();
+
+  ctx.strokeStyle = gold(430, 192, 835, 412);
+  ctx.lineWidth = 5;
+  ctx.stroke();
+
+  // लिफ़ाफ़े का त्रिकोणीय फ़्लैप व फ़्लोरल डिज़ाइन
+  ctx.beginPath();
+  ctx.moveTo(434, 196);
+  ctx.lineTo(632, 312);
+  ctx.lineTo(831, 196);
+  ctx.strokeStyle = "rgba(253, 240, 205, 0.55)";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+  ctx.fill();
+
+  // लिफ़ाफ़े पर सुनहरे फूल
+  ctx.fillStyle = "rgba(253, 240, 205, 0.25)";
+  ctx.font = "24px sans-serif";
+  ctx.fillText("✿ ❀ ✿", 632, 230);
+
+  // ₹ शगुन मेडल (Circular 3D Coin Badge)
+  ctx.beginPath();
+  ctx.arc(632, 312, 44, 0, Math.PI * 2);
+  ctx.fillStyle = gold(588, 268, 676, 356);
+  ctx.fill();
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = darkGold(588, 268, 676, 356);
+  ctx.stroke();
+
+  ctx.fillStyle = "#1e1302";
+  ctx.font = "bold 52px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText("₹", 632, 332);
+
+  ctx.fillStyle = "#fef3c7";
+  ctx.font = "bold 19px sans-serif";
+  ctx.fillText(L.cash, 632, 385);
+  ctx.restore();
+
+  // 6. दाएँ: शाही फ़ोटो फ़्रेम (Ornate Circular Frame)
+  ctx.save();
+  ctx.shadowColor = "rgba(0,0,0,0.55)";
+  ctx.shadowBlur = 18;
+  ctx.beginPath();
+  ctx.arc(1005, 305, 105, 0, Math.PI * 2);
+  ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+  ctx.fill();
+
+  // बाहरी अलंकृत फ़्रेम (Sunburst Ring)
+  ctx.lineWidth = 8;
+  ctx.strokeStyle = gold(900, 200, 1110, 410);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(1005, 305, 96, 0, Math.PI * 2);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#fff7d6";
+  ctx.stroke();
+  ctx.restore();
+
+  // 7. नीचे दाएँ: अलंकृत सुनहरी टेक्स्ट पट्टियाँ (Ornate Row Strips)
+  const rows = [
+    `${L.to}: ${toName}`,
+    `${L.from}: ${fromName}`,
+    `${L.occ}: ${occLabel}`,
+    msg
+  ];
+
+  rows.forEach((text, i) => {
+    const y = 432 + i * 54;
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.35)";
+    ctx.shadowBlur = 8;
+    ctx.fillStyle = "rgba(10, 25, 12, 0.45)";
+    rRect(430, y, 680, 44, 12);
+    ctx.fill();
+
+    ctx.strokeStyle = gold(430, y, 1110, y + 44);
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#fffbeb";
+    ctx.font = "bold 23px sans-serif";
+    ctx.fillText(text.slice(0, 58), 452, y + 30);
+    ctx.restore();
+  });
+
+  // 8. निचला बैनर: 3D स्वर्ण रिबन (Auspicious Ribbon)
+  ctx.save();
+  ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 4;
+  ctx.fillStyle = gold(230, 675, 970, 730);
+  rRect(230, 675, 740, 54, 12);
+  ctx.fill();
+
+  ctx.strokeStyle = darkGold(230, 675, 970, 730);
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  ctx.fillStyle = "#1e1302";
+  ctx.font = "bold 24px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(L.ribbon, 600, 711);
+  ctx.restore();
+
+  // डाउनलोड फ़ंक्शन
+  const saveNow = () => {
+    try {
+      const a = document.createElement("a");
+      a.download = `shubh-shagun-${tKey}-card.png`;
+      a.href = c.toDataURL("image/png");
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    } catch (_) {
+      alert("सुरक्षा कारणों से डाउनलोड ब्लॉक हुआ, कृपया स्क्रीनशॉट लें!");
+    }
+  };
+
+  // फ़ोटो जोड़ने की प्रक्रिया
   if (CARD_PHOTO_DATA) {
     const pImg = new Image();
     pImg.onload = () => {
       ctx.save();
-      ctx.beginPath(); ctx.arc(995, 325, 99, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
-      ctx.drawImage(pImg, 896, 226, 198, 198);
+      ctx.beginPath();
+      ctx.arc(1005, 305, 94, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.drawImage(pImg, 911, 211, 188, 188);
       ctx.restore();
-      triggerSave();
+      saveNow();
     };
-    pImg.onerror = triggerSave;
+    pImg.onerror = saveNow;
     pImg.src = CARD_PHOTO_DATA;
     return;
   }
-  triggerSave();
+  saveNow();
 };
+    
     
 
 
