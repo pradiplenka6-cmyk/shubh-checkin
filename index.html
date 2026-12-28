@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#f59e0b" />
+  <title>आज का शुभ मार्गदर्शन — Shubh Check-In</title>
+  <style>
+    :root{--bg:#090f1d;--card:#131d31;--soft:#1c2a44;--gold:#f59e0b;--gold2:#fde68a;--text:#f8fafc;--muted:#94a3b8;--green:#10b981;--amber:#f59e0b;--red:#ef4444}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:radial-gradient(circle at top,#1b2842,var(--bg));color:var(--text);padding:14px;min-height:100vh}
+    .wrap{max-width:560px;margin:0 auto}
+    .topbar{background:var(--gold);color:#0f172a;border-radius:14px;padding:10px 14px;font-weight:800;font-size:13px;text-align:center;margin-bottom:12px}
+    .card{background:var(--card);border:1px solid #334155;border-radius:16px;padding:16px;margin-bottom:12px}
+    .hidden{display:none}
+    h1{margin:0;font-size:23px;color:var(--gold2);text-align:center}
+    .sub{margin:6px 0 12px;color:var(--muted);font-size:13px;text-align:center}
+    .pills{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .pill{background:#0b132b;border:1px solid #475569;color:#e2e8f0;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700}
+    label{display:block;margin-top:10px;font-size:12px;color:#cbd5e1}
+    input,select,button{width:100%;margin-top:5px;padding:12px;border-radius:10px;border:1px solid #475569;background:#0b132b;color:#fff;font-size:15px}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    button.primary{background:var(--gold);color:#0f172a;border:0;font-weight:800;cursor:pointer;margin-top:14px}
+    button.sec{background:var(--soft);border:1px solid #64748b;cursor:pointer;margin-top:8px;font-weight:700}
+    .signal{border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;border:1px solid}
+    .sig-green{background:rgba(16,185,129,.16);border-color:var(--green)}
+    .sig-amber{background:rgba(245,158,11,.16);border-color:var(--amber)}
+    .sig-red{background:rgba(239,68,68,.16);border-color:var(--red)}
+    .dot{width:16px;height:16px;border-radius:50%;flex:0 0 auto}
+    .sig-green .dot{background:#34d399;box-shadow:0 0 12px #10b981}
+    .sig-amber .dot{background:#fbbf24;box-shadow:0 0 12px #f59e0b}
+    .sig-red .dot{background:#f87171;box-shadow:0 0 12px #ef4444}
+    .sec-title{font-size:13px;font-weight:800;color:var(--gold2);margin:0 0 8px}
+    .meter{background:#0b132b;border-left:4px solid #38bdf8;border-radius:10px;padding:12px;font-size:14px;line-height:1.45}
+    .power{background:#0b132b;border:1px solid #334155;border-radius:10px;padding:11px;margin-top:8px;font-size:14px;font-weight:700}
+    .grid4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+    .stat{background:var(--card);border:1px solid #334155;border-radius:14px;padding:12px;text-align:center}
+    .stat small{display:block;color:var(--muted);font-size:12px}
+    .stat strong{display:block;margin-top:4px;font-size:15px;color:var(--gold2)}
+    .loshu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .cell{background:#0b132b;border:1px solid #334155;border-radius:10px;padding:12px 8px;text-align:center;font-weight:800;font-size:17px;color:var(--gold2)}
+    .cell.empty{color:#475569}
+    .lock-box{background:#0d1a16;border:1px solid #10b981;border-radius:14px;padding:14px;margin-bottom:12px}
+    .badge{display:inline-block;background:#10b981;color:#052e16;font-weight:800;font-size:11px;padding:3px 9px;border-radius:999px;margin-bottom:6px}
+    .shagun-card{aspect-ratio:3/2;background:linear-gradient(155deg,#14532d,#0f3d24);border:3px solid #eab308;border-radius:18px;padding:14px;color:#fefce8;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+    .shagun-head{text-align:center;border:1px solid #facc15;border-radius:12px;padding:7px;font-weight:800;color:#fde047;background:rgba(0,0,0,.25);font-size:15px}
+    .shagun-mid{display:grid;grid-template-columns:116px 1fr 92px;gap:10px;align-items:center;margin:8px 0}
+    .qr-slot{background:#fff;color:#0f172a;border:2px solid #facc15;border-radius:12px;padding:5px;text-align:center}
+    .qr-slot img{width:100%;height:auto;display:block}
+    .cash-slot{border:2px dashed #fde047;border-radius:12px;padding:10px;text-align:center;background:rgba(0,0,0,.22)}
+    .cash-rupee{font-size:26px;font-weight:900;color:#fde047;line-height:1}
+    .photo-ring{width:82px;height:82px;margin:0 auto;border-radius:50%;border:3px solid #facc15;background:rgba(0,0,0,.28);overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fde68a;text-align:center}
+    .photo-ring img{width:100%;height:100%;object-fit:cover;display:none}
+    .meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+    .meta-line{background:rgba(0,0,0,.26);border:1px solid rgba(250,204,21,.55);border-radius:9px;padding:5px 8px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .meta-full{grid-column:1/-1}
+    .ribbon{background:linear-gradient(90deg,#b45309,#facc15,#b45309);color:#0f172a;font-weight:800;font-size:11px;text-align:center;padding:5px 10px;border-radius:999px}
+    .status-frame{border-radius:18px;padding:18px 14px;text-align:center;background:linear-gradient(160deg,#1a1228,#361638,#141b2d);border:3px solid #f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,.18)}
+    .flowers{font-size:16px;letter-spacing:4px;color:#fef08a}
+    .disc{width:92px;height:92px;margin:12px auto;border-radius:50%;background:rgba(245,158,11,.22);border:2px solid #fde68a;display:flex;align-items:center;justify-content:center;font-size:44px;color:#fef08a}
+    .ok-msg{color:#34d399;font-size:13px;font-weight:700;margin-top:6px}
+    .err-msg{color:#f87171;font-size:13px;font-weight:700;margin-top:6px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">shubh-checkin • Free Guidance + 1-Day Per-Customer Pass</div>
+
+    <div class="card" id="entryScreen">
+      <h1>✨ आज का शुभ मार्गदर्शन</h1>
+      <div class="sub">अपना नाम और जन्मतिथि डालकर आगे बढ़ें</div>
+      <label>भाषा / Language</label>
+      <select id="lang">
+        <option value="hi">हिन्दी</option>
+        <option value="en">English</option>
+        <option value="or">ଓଡ଼ିଆ</option>
+        <option value="mr">मराठी</option>
+      </select>
+      <label>नाम (From / Customer Name)</label>
+      <input id="name" value="Pradipta Kumar Lenka" placeholder="अपना नाम लिखें" />
+      <label>जन्मतिथि (DOB)</label>
+      <input id="dob" type="date" value="1996-01-11" />
+      <button class="primary" id="enterBtn" type="button">आगे बढ़ें और शुभ संकेत देखें 🔮</button>
+    </div>
+
+    <div class="hidden" id="dashboardScreen">
+      <div class="card">
+        <h1 id="tTitle">✨ आज का शुभ मार्गदर्शन</h1>
+        <div class="sub" id="tSub">रोज़ सुबह 30-सेकंड चेक-इन: सिग्नल, पावर आवर और ग्रिड</div>
+        <div class="pills">
+          <span class="pill" id="datePill">📅 आज</span>
+          <span class="pill" id="streakPill">🔥 1-Day Streak</span>
+          <button class="pill" id="editInfoBtn" type="button" style="width:auto;margin:0;cursor:pointer">✎ नाम / DOB बदलें</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="signal sig-green" id="signalCard">
+          <span class="dot"></span>
+          <div>
+            <div id="signalTitle" style="font-weight:800;font-size:16px">LIVE शुभ संकेत</div>
+            <div id="signalSub" style="font-size:13px;color:#e2e8f0;margin-top:2px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">⚡ आज का Decision Meter</div>
+        <div class="meter" id="decisionText"></div>
+        <div class="power" id="powerSlot"></div>
+      </div>
+
+      <div class="grid4">
+        <div class="stat"><small id="lblLuckyNum">लकी नंबर</small><strong id="valLuckyNum">-</strong></div>
+        <div class="stat"><small id="lblColor">लकी रंग</small><strong id="valColor">-</strong></div>
+        <div class="stat"><small id="lblDeity">इष्ट देव</small><strong id="valDeity">-</strong></div>
+        <div class="stat"><small id="lblMB">मूलांक / भाग्यांक</small><strong id="valMB">-</strong></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title" id="lblGrid">🔢 Lo Shu Grid (Free)</div>
+        <div class="loshu" id="loshuGrid"></div>
+      </div>
+
+      <div class="lock-box" id="passBox">
+        <span class="badge">1 SHUBH PASS BASKET • ₹29 • 1-DAY PER USER</span>
+        <div style="font-weight:800;font-size:16px;color:#fde68a">Missing Number कुंडली उपाय + 4-भाषा Voice QR शगुन कार्ड</div>
+        <div style="font-size:13px;color:#cbd5e1;margin-top:4px">हर ग्राहक के लिए आज की अलग Pass Key (रात 12 बजे एक्सपायर)।</div>
+        <div id="passStatusText" style="font-size:12px;font-weight:800;color:#34d399;margin-top:6px"></div>
+        <div id="sellerDisplay" style="font-size:12px;color:#fde68a;margin-top:4px"></div>
+        <div class="row2">
+          <button class="sec" id="waPayBtn" type="button">📲 WhatsApp Receipt</button>
+          <button class="sec" id="toggleUnlockBtn" type="button">🔓 Unlock Code</button>
+        </div>
+        <button class="sec" id="toggleSellerBtn" type="button">⚙️ Seller / Customer Key Generator</button>
+        <div class="hidden" id="unlockPanel">
+          <label>आपका आज का Unlock Code</label>
+          <input id="codeInput" placeholder="जैसे PRA-1228-7A" />
+          <button class="primary" id="unlockBtn" type="button">Basket Unlock करें (आज के लिए)</button>
+          <div id="codeMsg"></div>
+        </div>
+        <div class="hidden" id="sellerPanel">
+          <label>आपका WhatsApp नंबर (91 के साथ, बिना +)</label>
+          <input id="sellerWaInput" placeholder="जैसे 919876543210" />
+          <label>आपकी UPI ID (वैकल्पिक)</label>
+          <input id="sellerUpiInput" placeholder="जैसे name@upi" />
+          <label>आपका Secret Salt</label>
+          <input id="sellerSaltInput" placeholder="जैसे SHUBH2026" />
+          <label>ग्राहक का नाम (जिसको Key देनी है)</label>
+          <input id="genCustName" placeholder="जैसे Rahul Sharma" />
+          <button class="sec" id="genKeyBtn" type="button">🔑 ग्राहक की आज वाली Key बनाएं</button>
+          <div id="genKeyOut" style="font-size:13px;font-weight:800;color:#fde047;margin-top:6px"></div>
+          <button class="primary" id="saveSellerBtn" type="button">WhatsApp / UPI / Salt सेव करें</button>
+          <div id="sellerMsg"></div>
+        </div>
+      </div>
+
+      <div class="card hidden" id="premiumSection">
+        <div class="sec-title" id="lblMissing">🧭 Missing Number विशेष कुंडली अंतर &amp; उपाय</div>
+        <div class="meter" id="missingInsight"></div>
+
+        <div class="sec-title" style="margin-top:16px" id="lblShagunSec">🎁 4-भाषा Voice QR शगुन कार्ड</div>
+        <div class="row2">
+          <div>
+            <label>अवसर</label>
+            <select id="occ">
+              <option value="marriage">Marriage / विवाह</option>
+              <option value="birthday">Birthday / जन्मदिन</option>
+              <option value="anniversary">Anniversary / वर्षगांठ</option>
+              <option value="griha">Griha Pravesh / गृह प्रवेश</option>
+            </select>
+          </div>
+          <div>
+            <label>कार्ड का रंग (Theme)</label>
+            <select id="cardTheme">
+              <option value="pista">Green Pista (पिस्ता हरा)</option>
+              <option value="maroon">Royal Maroon (मैरून)</option>
+              <option value="saffron">Saffron Gold (केसरिया)</option>
+              <option value="navy">Royal Navy (नेवी ब्लू)</option>
+              <option value="rose">Rose Rani (गुलाबी)</option>
+            </select>
+          </div>
+        </div>
+        <div class="row2">
+          <div>
+            <label>गेस्ट का नाम (To)</label>
+            <input id="toName" value="Manisha &amp; Family" />
+          </div>
+          <div>
+            <label>कार्ड में फ़ोटो</label>
+            <input id="cardPhotoInput" type="file" accept="image/*" />
+          </div>
+        </div>
+        <label>शुभ संदेश (Blessing)</label>
+        <input id="giftMsg" value="सुख, प्रेम और समृद्धि बनी रहे।" />
+        <label>Voice Note Link (वैकल्पिक)</label>
+        <input id="voiceUrl" placeholder="https://..." />
+        <button class="sec" id="makeCardBtn" type="button">कार्ड व QR अपडेट करें</button>
+
+        <div class="shagun-card" id="shagunCardBox" style="margin-top:12px">
+          <div class="shagun-head" id="cardTitle">शुभ शगुन — Voice QR Card</div>
+          <div class="shagun-mid">
+            <div class="qr-slot">
+              <img id="cardQrImg" crossorigin="anonymous" src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=Shubh%20Shagun" alt="QR" />
+              <div id="cardQrCaption" style="font-size:10px;font-weight:700;margin-top:3px">स्कैन करें और संदेश देखें</div>
+            </div>
+            <div class="cash-slot">
+              <div class="cash-rupee">₹</div>
+              <div id="cardCashLabel" style="font-size:11px;font-weight:800;color:#fde047;margin-top:3px">Cash Slot • नोट यहाँ रखें</div>
+            </div>
+            <div class="photo-ring">
+              <img id="cardPhotoPreview" alt="" />
+              <span id="cardPhotoPlaceholder">Photo</span>
+            </div>
+          </div>
+          <div class="meta-grid">
+            <div class="meta-line" id="cardTo"></div>
+            <div class="meta-line" id="cardFrom"></div>
+            <div class="meta-line" id="cardOcc"></div>
+            <div class="meta-line meta-full" id="cardMsg"></div>
+          </div>
+          <div class="ribbon" id="cardRibbon">Auspicious Voice Blessing Card</div>
+        </div>
+        <button class="primary" id="saveCardPngBtn" type="button">📥 शगुन कार्ड PNG (3:2) डाउनलोड करें</button>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">🌸 WhatsApp Status Card</div>
+        <div class="status-frame">
+          <div class="flowers">✿ ❀ ❁ ✿ ❀ ❁ ✿</div>
+          <div id="waHead" style="font-size:19px;font-weight:800;color:#fde68a;margin-top:6px">आज का शुभ संदेश</div>
+          <div class="disc" id="waSym">ॐ</div>
+          <div id="waDeity" style="font-weight:800;font-size:17px"></div>
+          <div id="waMantra" style="color:#fde047;font-weight:800;margin-top:8px;font-size:16px"></div>
+          <div id="waBani" style="margin-top:8px;font-size:14px;color:#f8fafc"></div>
+          <div id="waSign" style="margin-top:12px;font-style:italic;color:#e2e8f0"></div>
+          <div class="flowers" style="margin-top:10px">✿ ❀ ❁ ✿ ❀ ❁ ✿</div>
+        </div>
+        <button class="sec" id="saveStatusPngBtn" type="button">📥 फूलों वाला PNG Status Save करें</button>
+        <button class="primary" id="shareStatusWaBtn" type="button">📲 WhatsApp Status / Chat में भेजें</button>
+      </div>
+    </div>
+  </div>
+  <script>
+const WA_NUMBER = "919999999999";
+const ALLOW_STATIC_BACKUP = true;
+
+const THEMES = {
+  pista:  { c1:"#14532d", c2:"#0f3d24", border:"#eab308", accent:"#fde047" },
+  maroon: { c1:"#4c0519", c2:"#2a0612", border:"#f59e0b", accent:"#fde68a" },
+  saffron:{ c1:"#9a3412", c2:"#7c2d12", border:"#fde047", accent:"#fef08a" },
+  navy:   { c1:"#0f172a", c2:"#134e4a", border:"#eab308", accent:"#fde047" },
+  rose:   { c1:"#831843", c2:"#500724", border:"#f9a8d4", accent:"#fbcfe8" }
+};
+
+const LANG = {
+  hi: {
+    title:"✨ आज का शुभ मार्गदर्शन", sub:"रोज़ सुबह 30-सेकंड चेक-इन: सिग्नल, पावर आवर और ग्रिड",
+    g:"अनुकूल दिन", a:"संतुलित दिन", r:"सावधानी का दिन",
+    dg:"1 मुख्य लक्ष्य आगे बढ़ाएं।", da:"कागज़ात और समय दोबारा जांचें।", dr:"बड़ा खर्च, उधार और जल्दबाज़ी टालें।",
+    lucky:"लकी नंबर", color:"लकी रंग", deity:"इष्ट देव", mb:"मूलांक / भाग्यांक", grid:"🔢 Lo Shu Grid (Free)",
+    missingTitle:"🧭 Missing Number विशेष कुंडली अंतर & उपाय",
+    shagunSec:"🎁 4-भाषा Voice QR शगुन कार्ड",
+    statusHead:"आज का शुभ संदेश", sign:"— ",
+    cardTitle:"शुभ शगुन — Voice QR Card",
+    ribbon:"शुभ आशीर्वाद कार्ड • Scan QR to Listen",
+    to:"सेवा में", from:"प्रेषक", occ:"अवसर", cash:"Cash Slot • नोट यहाँ रखें", scan:"स्कैन करें और संदेश देखें",
+    blessing:"सुख, प्रेम और समृद्धि बनी रहे।",
+    occMap:{marriage:"विवाह",birthday:"जन्मदिन",anniversary:"वर्षगांठ",griha:"गृह प्रवेश"}
+  },
+  en: {
+    title:"✨ Daily Shubh Guidance", sub:"30-sec morning check-in: signal, power hour & grid",
+    g:"Favorable Day", a:"Balanced Day", r:"Caution Day",
+    dg:"Push 1 priority goal.", da:"Double-check details and timing.", dr:"Pause big spends and risky commitments.",
+    lucky:"Lucky Number", color:"Lucky Color", deity:"Deity", mb:"Mulank / Bhagyank", grid:"🔢 Lo Shu Grid (Free)",
+    missingTitle:"🧭 Missing Number Insight & Remedy",
+    shagunSec:"🎁 4-Lang Voice QR Shagun Card",
+    statusHead:"Today's Shubh Message", sign:"— ",
+    cardTitle:"Shubh Shagun — Voice QR Card",
+    ribbon:"Auspicious Voice Blessing Card",
+    to:"To", from:"From", occ:"Occasion", cash:"Cash Slot • Insert Note", scan:"Scan & Hear Wishes",
+    blessing:"May joy, love, and prosperity always stay.",
+    occMap:{marriage:"Marriage",birthday:"Birthday",anniversary:"Anniversary",griha:"Griha Pravesh"}
+  },
+  or: {
+    title:"✨ ଆଜିର ଶୁଭ ମାର୍ଗଦର୍ଶନ", sub:"ଦୈନିକ ସକାଳ ଚେକ୍-ଇନ୍: ସିଗନାଲ୍, ପାୱାର୍ ଆୱାର୍ ଓ ଗ୍ରିଡ୍",
+    g:"ଅନୁକୂଳ ଦିନ", a:"ସନ୍ତୁଳିତ ଦିନ", r:"ସତର୍କ ଦିନ",
+    dg:"ମୁଖ୍ୟ କାମକୁ ଆଗାନ୍ତୁ।", da:"କାଗଜପତ୍ର ଭଲ ଭାବେ ଯାଞ୍ଚ କରନ୍ତୁ।", dr:"ବଡ଼ ଖର୍ଚ୍ଚ ଓ ଋଣ ଟାଳନ୍ତୁ।",
+    lucky:"ଲକି ନମ୍ବର", color:"ଲକି ରଙ୍ଗ", deity:"ଇଷ୍ଟ ଦେବ", mb:"ମୂଳାଙ୍କ / ଭାଗ୍ୟାଙ୍କ", grid:"🔢 Lo Shu Grid (Free)",
+    missingTitle:"🧭 Missing Number ବିଶେଷ ଉପାୟ",
+    shagunSec:"🎁 4-ଭାଷା Voice QR ଶଗୁନ କାର୍ଡ",
+    statusHead:"ଆଜିର ଶୁଭ ବାର୍ତ୍ତା", sign:"— ",
+    cardTitle:"ଶୁଭ ଶଗୁନ — Voice QR Card",
+    ribbon:"ଶୁଭ ଆଶୀର୍ବାଦ କାର୍ଡ • Scan QR",
+    to:"ସେବାରେ", from:"ପ୍ରେରକ", occ:"ଅବସର", cash:"Cash Slot • ନୋଟ୍ ରଖନ୍ତୁ", scan:"ସ୍କାନ୍ କରନ୍ତୁ ଓ ବାର୍ତ୍ତା ଶୁଣନ୍ତୁ",
+    blessing:"ସୁଖ, ପ୍ରେମ ଓ ସମୃଦ୍ଧି ସଦା ବଜାୟ ରହୁ।",
+    occMap:{marriage:"ବିବାହ",birthday:"ଜନ୍ମଦିନ",anniversary:"ବାର୍ଷିକୀ",griha:"ଗୃହ ପ୍ରବେଶ"}
+  },
+  mr: {
+    title:"✨ आजचे शुभ मार्गदर्शन", sub:"सकाळचा चेक-इन: सिग्नल, पॉवर अवर आणि ग्रिड",
+    g:"अनुकूल दिवस", a:"संतुलित दिवस", r:"काळजीचा दिवस",
+    dg:"१ मुख्य उद्दिष्ट पुढे न्या.", da:"कागदपत्रे व वेळ तपासून घ्या.", dr:"मोठा खर्च आणि उधार टाळा.",
+    lucky:"लकी नंबर", color:"लकी रंग", deity:"इष्ट देव", mb:"मूलांक / भाग्यांक", grid:"🔢 Lo Shu Grid (Free)",
+    missingTitle:"🧭 Missing Number उपाय",
+    shagunSec:"🎁 4-भाषा Voice QR शगुन कार्ड",
+    statusHead:"आजचा शुभ संदेश", sign:"— ",
+    cardTitle:"शुभ शगुन — Voice QR Card",
+    ribbon:"शुभ आशीर्वाद कार्ड • Scan QR",
+    to:"प्रति", from:"प्रेषक", occ:"प्रसंग", cash:"Cash Slot • नोट ठेवा", scan:"स्कॅन करा व संदेश ऐका",
+    blessing:"सुख, प्रेम आणि समृद्धी सदैव राहो.",
+    occMap:{marriage:"विवाह",birthday:"वाढदिवस",anniversary:"वर्धापनदिन",griha:"गृहप्रवेश"}
+  }
+};
+
+const MISSING_TIP = {
+  1:"आत्मविश्वास व शुरुआत — सुबह खुद का छोटा लक्ष्य तय करें।",
+  2:"धैर्य व तालमेल — शांत मन से बात सुनें।",
+  3:"ज्ञान व अभिव्यक्ति — लिखने या पढ़ने की आदत डालें।",
+  4:"अनुशासन — तय समय पर काम पूरा करें।",
+  5:"संतुलन — काम और आराम में तालमेल रखें।",
+  6:"परिवार व सुख — घर के सदस्यों को समय दें।",
+  7:"आंतरिक शांति — रोज़ 5–10 मिनट ध्यान करें।",
+  8:"धन व ज़िम्मेदारी — बजट बनाकर खर्च करें।",
+  9:"साहस — शुरू किया काम अधूरा न छोड़ें।"
+};
+
+const PROFILE = {
+  1:{sym:"☀",slot:"06:30–08:00 AM",mantra:"ॐ घृणिः सूर्याय नमः",color:{hi:"केसरिया",en:"Saffron",or:"କେସରିଆ",mr:"केसरी"},deity:{hi:"सूर्य देव",en:"Surya Dev",or:"ସୂର୍ଯ୍ୟ ଦେବ",mr:"सूर्य देव"},bani:{hi:"विनम्रता से नए रास्ते खुलते हैं।",en:"Humility opens new doors.",or:"ନମ୍ରତାରେ ନୂଆ ରାସ୍ତା ଖୋଲେ।",mr:"नम्रतेतून नवे मार्ग खुलतात."},c1:"#451a03",c2:"#ea580c"},
+  2:{sym:"ॐ",slot:"07:00–08:30 AM",mantra:"ॐ नमः शिवाय",color:{hi:"सफ़ेद",en:"White",or:"ଧଳା",mr:"पांढरा"},deity:{hi:"भगवान शिव / चंद्र",en:"Lord Shiva / Moon",or:"ଭଗବାନ ଶିବ / ଚନ୍ଦ୍ର",mr:"भगवान शिव / चंद्र"},bani:{hi:"शांत मन से सही फ़ैसला होता है।",en:"A calm mind makes right choices.",or:"ଶାନ୍ତ ମନରେ ସଠିକ୍ ନିଷ୍ପତ୍ତି ହୁଏ।",mr:"शांत मनाने योग्य निर्णय होतो."},c1:"#0f172a",c2:"#2563eb"},
+  3:{sym:"ॐ",slot:"08:00–09:30 AM",mantra:"ॐ नमो भगवते वासुदेवाय",color:{hi:"पीला",en:"Yellow",or:"ହଳଦିଆ",mr:"पिवळा"},deity:{hi:"भगवान विष्णु / गुरु",en:"Lord Vishnu / Guru",or:"ଭଗବାନ ବିଷ୍ଣୁ / ଗୁରୁ",mr:"भगवान विष्णू / गुरु"},bani:{hi:"धैर्य से प्रकाश फैलता है।",en:"Patience spreads light.",or:"ଧୈର୍ଯ୍ୟରେ ଆଲୋକ ବ୍ୟାପେ।",mr:"धैर्याने प्रकाश पसरतो."},c1:"#422006",c2:"#ca8a04"},
+  4:{sym:"ॐ",slot:"09:30–11:00 AM",mantra:"ॐ दुं दुर्गायै नमः",color:{hi:"नीला",en:"Blue",or:"ନୀଳ",mr:"निळा"},deity:{hi:"माँ दुर्गा",en:"Maa Durga",or:"ମାଆ ଦୁର୍ଗା",mr:"माँ दुर्गा"},bani:{hi:"कृपा से कठिन राह आसान होती है।",en:"Grace eases tough paths.",or:"କୃପାରେ କଠିନ ବାଟ ସହଜ ହୁଏ।",mr:"कृपेने कठीण वाट सोपी होते."},c1:"#3b0764",c2:"#db2777"},
+  5:{sym:"ॐ",slot:"11:30–01:30 PM",mantra:"ॐ बुं बुधाय नमः",color:{hi:"हरा",en:"Green",or:"ସବୁଜ",mr:"हिरवा"},deity:{hi:"भगवान गणेश / बुध देव",en:"Lord Ganesha / Budh",or:"ଭଗବାନ ଗଣେଶ / ବୁଧ",mr:"गणपती / बुध देव"},bani:{hi:"मीठी वाणी से अवसर खुलते हैं।",en:"Kind words open opportunities.",or:"ମିଠା କଥାରେ ସୁଯୋଗ ଖୋଲେ।",mr:"गोड बोलण्याने संधी मिळते."},c1:"#064e3b",c2:"#059669"},
+  6:{sym:"ॐ",slot:"05:30–07:00 PM",mantra:"ॐ श्रीं महालक्ष्म्यै नमः",color:{hi:"गुलाबी",en:"Pink",or:"ଗୋଲାପୀ",mr:"गुलाबी"},deity:{hi:"माँ महालक्ष्मी",en:"Maa Mahalakshmi",or:"ମାଆ ମହାଲକ୍ଷ୍ମୀ",mr:"महालक्ष्मी"},bani:{hi:"प्रेम और सम्मान से सुख रहता है।",en:"Love and respect keep peace.",or:"ପ୍ରେମ ଓ ସମ୍ମାନରେ ସୁଖ ରହେ।",mr:"प्रेम आणि सन्मानाने सुख राहते."},c1:"#4c0519",c2:"#e11d48"},
+  7:{sym:"ॐ",slot:"05:30–07:00 AM",mantra:"ॐ त्र्यम्बकं यजामहे",color:{hi:"स्लेटी",en:"Slate Grey",or:"ଧୂସର",mr:"राखाडी"},deity:{hi:"केदारनाथ / शिव",en:"Kedarnath / Shiva",or:"କେଦାରନାଥ / ଶିବ",mr:"केदारनाथ / शिव"},bani:{hi:"भीतर की शांति ही शक्ति है।",en:"Inner calm is true strength.",or:"ଭିତରର ଶାନ୍ତି ହିଁ ଶକ୍ତି।",mr:"अंतरीची शांती हीच शक्ती."},c1:"#111827",c2:"#0d9488"},
+  8:{sym:"ॐ",slot:"04:30–06:00 PM",mantra:"ॐ शं शनैश्चराय नमः",color:{hi:"गहरा नीला",en:"Deep Blue",or:"ଗାଢ଼ ନୀଳ",mr:"गडद निळा"},deity:{hi:"शनिदेव / न्याय",en:"Shani Dev",or:"ଶନିଦେବ",mr:"शनिदेव"},bani:{hi:"मेहनत और संयम व्यर्थ नहीं जाते।",en:"Effort and discipline never fail.",or:"ପରିଶ୍ରମ ଓ ସଂଯମ ବୃଥା ଯାଏ ନାହିଁ।",mr:"मेहनत आणि संयम वाया जात नाही."},c1:"#090d16",c2:"#4f46e5"},
+  9:{sym:"ॐ",slot:"06:00–07:30 AM",mantra:"ॐ श्री हनुमते नमः",color:{hi:"लाल",en:"Red",or:"ଲାଲ",mr:"लाल"},deity:{hi:"हनुमान जी / मंगल",en:"Hanuman Ji",or:"ହନୁମାନ ଜୀ",mr:"हनुमानजी"},bani:{hi:"भक्ति और साहस से बाधा टलती है।",en:"Devotion and courage clear hurdles.",or:"ଭକ୍ତି ଓ ସାହସରେ ବାଧା ଦୂର ହୁଏ।",mr:"भक्ती आणि धाडसाने अडथळे दूर होतात."},c1:"#450a0a",c2:"#dc2626"}
+};
+
+let STATE = null;
+let CARD_PHOTO_DATA = "";
+
+function todayKey(){ return new Date().toISOString().slice(0,10); }
+function getSalt(){ return (localStorage.getItem("shubh_salt") || "SHUBH2026").trim().toUpperCase(); }
+
+function generateCustomerPass(customerName){
+  const clean = (customerName || "").trim().toUpperCase();
+  const tag = (clean.replace(/[^A-Z]/g,"").slice(0,3) || "USR");
+  const d = new Date();
+  const mmdd = String(d.getMonth()+1).padStart(2,"0") + String(d.getDate()).padStart(2,"0");
+  const str = `${clean}|${mmdd}|${getSalt()}`;
+  let h = 0;
+  for(let i=0;i<str.length;i++) h = (h * 31 + str.charCodeAt(i)) % 1296;
+  return `${tag}-${mmdd}-${h.toString(36).toUpperCase().padStart(2,"0")}`;
+}
+
+function isPassActiveToday(){
+  return localStorage.getItem("shubh_pass_ok") === "1" && localStorage.getItem("shubh_pass_date") === todayKey();
+}
+
+function reduceSingle(v){
+  let n = String(v).replace(/\D/g,"").split("").reduce((a,b)=>a+Number(b),0);
+  while(n>9) n = String(n).split("").reduce((a,b)=>a+Number(b),0);
+  return n || 9;
+}
+
+function updateStreak(){
+  const today = todayKey();
+  const last = localStorage.getItem("shubh_last");
+  let count = Number(localStorage.getItem("shubh_streak")||1);
+  if(last !== today){
+    const y = new Date(Date.now()-86400000).toISOString().slice(0,10);
+    count = (last===y) ? count+1 : 1;
+    localStorage.setItem("shubh_last",today);
+    localStorage.setItem("shubh_streak",String(count));
+  }
+  document.getElementById("datePill").textContent = "📅 " + today;
+  document.getElementById("streakPill").textContent = "🔥 " + count + "-Day Streak";
+}
+
+function applyPassState(){
+  const unlocked = isPassActiveToday();
+  document.getElementById("premiumSection").classList.toggle("hidden", !unlocked);
+  document.getElementById("passBox").style.borderColor = unlocked ? "#fde047" : "#10b981";
+  const st = document.getElementById("passStatusText");
+  if(st){
+    st.textContent = unlocked
+      ? `✓ Active Today (${todayKey()}) — आज रात 12 बजे एक्सपायर होगा`
+      : `🔒 Locked / Expired — अपना नाम डालें और आज की Pass Key लें`;
+    st.style.color = unlocked ? "#34d399" : "#fbbf24";
+  }
+  const savedWa = (localStorage.getItem("shubh_wa_num") || WA_NUMBER).replace(/\D/g,"");
+  const savedUpi = (localStorage.getItem("shubh_upi_id") || "").trim();
+  const disp = document.getElementById("sellerDisplay");
+  if(disp) disp.textContent = `Receipt WhatsApp: +${savedWa}` + (savedUpi ? ` • UPI: ${savedUpi}` : "");
+}
+
+function applyThemeToCard(){
+  const T = THEMES[document.getElementById("cardTheme").value] || THEMES.pista;
+  const box = document.getElementById("shagunCardBox");
+  box.style.background = `linear-gradient(155deg,${T.c1},${T.c2})`;
+  box.style.borderColor = T.border;
+  document.getElementById("cardTitle").style.borderColor = T.border;
+  document.getElementById("cardTitle").style.color = T.accent;
+  document.getElementById("cardCashLabel").style.color = T.accent;
+}
+
+function renderCard(){
+  applyThemeToCard();
+  const l = document.getElementById("lang").value;
+  const L = LANG[l] || LANG.hi;
+  const fromName = (document.getElementById("name").value || "Pradipta Kumar Lenka").trim();
+  const toName = (document.getElementById("toName").value || "Manisha & Family").trim();
+  const occLabel = L.occMap[document.getElementById("occ").value] || document.getElementById("occ").value;
+  const msg = document.getElementById("giftMsg").value.trim();
+  const voice = document.getElementById("voiceUrl").value.trim();
+  const qrData = encodeURIComponent(voice || `${L.cardTitle} | ${L.to}: ${toName} | ${L.from}: ${fromName} | ${msg}`);
+
+  document.getElementById("cardTitle").textContent = L.cardTitle;
+  document.getElementById("cardQrImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=${qrData}`;
+  document.getElementById("cardQrCaption").textContent = L.scan;
+  document.getElementById("cardCashLabel").textContent = L.cash;
+  document.getElementById("cardTo").textContent = `${L.to}: ${toName}`;
+  document.getElementById("cardFrom").textContent = `${L.from}: ${fromName}`;
+  document.getElementById("cardOcc").textContent = `${L.occ}: ${occLabel}`;
+  document.getElementById("cardMsg").textContent = msg;
+  document.getElementById("cardRibbon").textContent = L.ribbon;
+}
+
+function renderDashboard(){
+  const l = document.getElementById("lang").value;
+  const L = LANG[l] || LANG.hi;
+  const name = (document.getElementById("name").value || "Pradipta Kumar Lenka").trim();
+  const dob = document.getElementById("dob").value || "1996-01-11";
+  const parts = dob.split("-");
+  const mul = reduceSingle(parts[2]||1);
+  const bhag = reduceSingle(dob);
+  const dayR = reduceSingle(new Date().getDate());
+  const p = PROFILE[mul] || PROFILE[5];
+  const deityText = p.deity[l] || p.deity.hi;
+  const colorText = p.color[l] || p.color.hi;
+  const baniText = p.bani[l] || p.bani.hi;
+  const mantraText = p.mantra;
+  const signText = L.sign + name;
+  const diff = Math.abs(mul - dayR);
+
+  let sigClass="sig-green", sigTitle=L.g, decision=L.dg;
+  if(diff===2||diff===6){sigClass="sig-amber";sigTitle=L.a;decision=L.da;}
+  if(diff===1||diff===3||diff===7){sigClass="sig-red";sigTitle=L.r;decision=L.dr;}
+
+  document.getElementById("tTitle").textContent = L.title;
+  document.getElementById("tSub").textContent = L.sub;
+  document.getElementById("lblLuckyNum").textContent = L.lucky;
+  document.getElementById("lblColor").textContent = L.color;
+  document.getElementById("lblDeity").textContent = L.deity;
+  document.getElementById("lblMB").textContent = L.mb;
+  document.getElementById("lblGrid").textContent = L.grid;
+  document.getElementById("lblMissing").textContent = L.missingTitle;
+  document.getElementById("lblShagunSec").textContent = L.shagunSec;
+
+  document.getElementById("signalCard").className = "signal " + sigClass;
+  document.getElementById("signalTitle").textContent = "LIVE: " + sigTitle;
+  document.getElementById("signalSub").textContent = `${name} (${dayR} / ${mul})`;
+  document.getElementById("decisionText").textContent = decision;
+  document.getElementById("powerSlot").textContent = "Power Hour: " + p.slot;
+  document.getElementById("valLuckyNum").textContent = `${dayR} / ${mul}`;
+  document.getElementById("valColor").textContent = colorText;
+  document.getElementById("valDeity").textContent = deityText;
+  document.getElementById("valMB").textContent = `${mul} / ${bhag}`;
+
+  const digits = dob.replace(/\D/g,"").split("");
+  const layout = [4,9,2,3,5,7,8,1,6];
+  const missing = [];
+  document.getElementById("loshuGrid").innerHTML = layout.map(num=>{
+    const cnt = digits.filter(d=>Number(d)===num).length;
+    if(!cnt) missing.push(num);
+    return `<div class="cell ${cnt?"":"empty"}">${cnt?String(num).repeat(cnt):"·"}</div>`;
+  }).join("");
+
+  const tipList = missing.sort((a,b)=>a-b).map(n=>`<b>${n}:</b> ${MISSING_TIP[n]}`).join("<br>");
+  document.getElementById("missingInsight").innerHTML = `<b>Missing Numbers:</b> ${missing.join(", ") || "None"}<br><br>${tipList}`;
+
+  document.getElementById("waHead").textContent = L.statusHead;
+  document.getElementById("waSym").textContent = p.sym;
+  document.getElementById("waDeity").textContent = deityText;
+  document.getElementById("waMantra").textContent = mantraText;
+  document.getElementById("waBani").textContent = baniText;
+  document.getElementById("waSign").textContent = signText;
+
+  STATE = {name, lang:l, head:L.statusHead, sign:signText, deity:deityText, mantra:mantraText, bani:baniText, p};
+  updateStreak();
+  applyPassState();
+  renderCard();
+}
+
+document.getElementById("enterBtn").onclick = () => {
+  renderDashboard();
+  document.getElementById("entryScreen").classList.add("hidden");
+  document.getElementById("dashboardScreen").classList.remove("hidden");
+  window.scrollTo({top:0,behavior:"smooth"});
+};
+document.getElementById("editInfoBtn").onclick = () => {
+  document.getElementById("dashboardScreen").classList.add("hidden");
+  document.getElementById("entryScreen").classList.remove("hidden");
+};
+document.getElementById("lang").onchange = () => {
+  const l = document.getElementById("lang").value;
+  const msgEl = document.getElementById("giftMsg");
+  const defaults = Object.values(LANG).map(x => x.blessing);
+  if(defaults.includes(msgEl.value.trim())) msgEl.value = (LANG[l] && LANG[l].blessing) || defaults[0];
+  if(!document.getElementById("dashboardScreen").classList.contains("hidden")) renderDashboard();
+};
+document.getElementById("cardTheme").onchange = renderCard;
+document.getElementById("toggleUnlockBtn").onclick = () => document.getElementById("unlockPanel").classList.toggle("hidden");
+document.getElementById("toggleSellerBtn").onclick = () => {
+  document.getElementById("sellerPanel").classList.toggle("hidden");
+  document.getElementById("sellerWaInput").value = localStorage.getItem("shubh_wa_num") || "";
+  document.getElementById("sellerUpiInput").value = localStorage.getItem("shubh_upi_id") || "";
+  document.getElementById("sellerSaltInput").value = getSalt();
+};
+document.getElementById("genKeyBtn").onclick = () => {
+  const cust = (document.getElementById("genCustName").value || document.getElementById("name").value || "").trim();
+  if(!cust){ document.getElementById("genKeyOut").textContent = "पहले ग्राहक का नाम डालें।"; return; }
+  document.getElementById("genKeyOut").textContent = `आज (${todayKey()}) के लिए Key: ${generateCustomerPass(cust)}`;
+};
+document.getElementById("saveSellerBtn").onclick = () => {
+  const cleanWa = (document.getElementById("sellerWaInput").value||"").replace(/\D/g,"");
+  const upi = (document.getElementById("sellerUpiInput").value||"").trim();
+  const salt = (document.getElementById("sellerSaltInput").value||"SHUBH2026").trim().toUpperCase();
+  const msgEl = document.getElementById("sellerMsg");
+  if(cleanWa.length < 10){ msgEl.className="err-msg"; msgEl.textContent="✕ सही WhatsApp नंबर डालें।"; return; }
+  localStorage.setItem("shubh_wa_num", cleanWa);
+  localStorage.setItem("shubh_upi_id", upi);
+  localStorage.setItem("shubh_salt", salt);
+  msgEl.className = "ok-msg"; msgEl.textContent = "✓ सेव हो गया!";
+  applyPassState();
+};
+document.getElementById("waPayBtn").onclick = () => {
+  const name = (document.getElementById("name").value||"").trim();
+  const targetWa = (localStorage.getItem("shubh_wa_num") || WA_NUMBER).replace(/\D/g,"");
+  const upi = (localStorage.getItem("shubh_upi_id") || "").trim();
+  const txt = `Shubh Pass Basket (₹29) receipt - ${name} | Date: ${todayKey()}` + (upi ? ` | UPI: ${upi}` : "");
+  window.open(`https://wa.me/${targetWa}?text=${encodeURIComponent(txt)}`,"_blank");
+};
+document.getElementById("unlockBtn").onclick = () => {
+  const val = (document.getElementById("codeInput").value||"").trim().toUpperCase();
+  const el = document.getElementById("codeMsg");
+  const expected = generateCustomerPass((document.getElementById("name").value||"").trim());
+  if(val === expected || (ALLOW_STATIC_BACKUP && val === "SHUBH29")){
+    localStorage.setItem("shubh_pass_ok","1");
+    localStorage.setItem("shubh_pass_date", todayKey());
+    el.className = "ok-msg"; el.textContent = `✓ Basket Unlock हो गया! (${todayKey()} तक वैध)`;
+    applyPassState();
+  }else{
+    el.className = "err-msg"; el.textContent = "✕ गलत या एक्सपायर कोड।";
+  }
+};
+document.getElementById("cardPhotoInput").onchange = (e) => {
+  const file = e.target.files && e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    CARD_PHOTO_DATA = String(reader.result || "");
+    const img = document.getElementById("cardPhotoPreview");
+    const ph = document.getElementById("cardPhotoPlaceholder");
+    img.src = CARD_PHOTO_DATA; img.style.display = "block";
+    if(ph) ph.style.display = "none";
+  };
+  reader.readAsDataURL(file);
+};
+document.getElementById("makeCardBtn").onclick = renderCard;
+
+function finishCardDownload(c){
+  try{
+    const a = document.createElement("a");
+    a.download = "shubh-shagun-card-3x2.png";
+    a.href = c.toDataURL("image/png");
+    a.click();
+  }catch(_){
+    alert("QR CORS की वजह से सीधे PNG ब्लॉक हुआ — कृपया कार्ड का स्क्रीनशॉट लें।");
+  }
+}
+
+document.getElementById("shareStatusWaBtn").onclick = () => {
+  if(!STATE) return;
+  const txt = `✿ ${STATE.head} ✿\n${STATE.p.sym} ${STATE.deity}\n${STATE.mantra}\n${STATE.bani}\n${STATE.sign}`;
+  window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+};
+</script>
+</body>
+</html>
+    
