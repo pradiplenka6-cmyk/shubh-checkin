@@ -1026,6 +1026,9 @@ document.getElementById("shareStatusWaBtn").onclick = () => {
   }
   updateCashDisplay();
   updateCard();
+   document.getElementById("saveStatusPngBtn")?.addEventListener("click", () => {
+  if (typeof saveNow === "function") saveNow();
+});
     
 </script><div id="tabShagun" class="hidden">
   <div class="controls">
