@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="hi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#f59e0b" />
+  <title>आज का शुभ मार्गदर्शन — Shubh Check-In</title>
+  <style>
+    :root{--bg:#090f1d;--card:#131d31;--soft:#1c2a44;--gold:#f59e0b;--gold2:#fde68a;--text:#f8fafc;--muted:#94a3b8;--green:#10b981;--amber:#f59e0b;--red:#ef4444}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:radial-gradient(circle at top,#1b2842,var(--bg));color:var(--text);padding:14px;min-height:100vh}
+    .wrap{max-width:520px;margin:0 auto}
+    .topbar{background:var(--gold);color:#0f172a;border-radius:14px;padding:10px 14px;font-weight:800;font-size:13px;text-align:center;margin-bottom:12px}
+    .card{background:var(--card);border:1px solid #334155;border-radius:16px;padding:16px;margin-bottom:12px}
+    .hidden{display:none}
+    h1{margin:0;font-size:23px;color:var(--gold2);text-align:center}
+    .sub{margin:6px 0 12px;color:var(--muted);font-size:13px;text-align:center}
+    .pills{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .pill{background:#0b132b;border:1px solid #475569;color:#e2e8f0;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700}
+    label{display:block;margin-top:10px;font-size:12px;color:#cbd5e1}
+    input,select,button{width:100%;margin-top:5px;padding:12px;border-radius:10px;border:1px solid #475569;background:#0b132b;color:#fff;font-size:15px}
+    .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    button.primary{background:var(--gold);color:#0f172a;border:0;font-weight:800;cursor:pointer;margin-top:14px}
+    button.sec{background:var(--soft);border:1px solid #64748b;cursor:pointer;margin-top:8px;font-weight:700}
+    .signal{border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;border:1px solid}
+    .sig-green{background:rgba(16,185,129,.16);border-color:var(--green)}
+    .sig-amber{background:rgba(245,158,11,.16);border-color:var(--amber)}
+    .sig-red{background:rgba(239,68,68,.16);border-color:var(--red)}
+    .dot{width:16px;height:16px;border-radius:50%;flex:0 0 auto}
+    .sig-green .dot{background:#34d399;box-shadow:0 0 12px #10b981}
+    .sig-amber .dot{background:#fbbf24;box-shadow:0 0 12px #f59e0b}
+    .sig-red .dot{background:#f87171;box-shadow:0 0 12px #ef4444}
+    .sec-title{font-size:13px;font-weight:800;color:var(--gold2);margin:0 0 8px}
+    .meter{background:#0b132b;border-left:4px solid #38bdf8;border-radius:10px;padding:12px;font-size:14px;line-height:1.45}
+    .power{background:#0b132b;border:1px solid #334155;border-radius:10px;padding:11px;margin-top:8px;font-size:14px;font-weight:700}
+    .grid4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+    .stat{background:var(--card);border:1px solid #334155;border-radius:14px;padding:12px;text-align:center}
+    .stat small{display:block;color:var(--muted);font-size:12px}
+    .stat strong{display:block;margin-top:4px;font-size:15px;color:var(--gold2)}
+    .loshu{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .cell{background:#0b132b;border:1px solid #334155;border-radius:10px;padding:12px 8px;text-align:center;font-weight:800;font-size:17px;color:var(--gold2)}
+    .cell.empty{color:#475569}
+    .status-frame{border-radius:18px;padding:18px 14px;text-align:center;background:linear-gradient(160deg,#1a1228,#361638,#141b2d);border:3px solid #f59e0b;box-shadow:0 0 0 4px rgba(245,158,11,.18)}
+    .flowers{font-size:16px;letter-spacing:4px;color:#fef08a}
+    .disc{width:92px;height:92px;margin:12px auto;border-radius:50%;background:rgba(245,158,11,.22);border:2px solid #fde68a;display:flex;align-items:center;justify-content:center;font-size:44px;color:#fef08a}
+    .qr-box{background:#fff;color:#0f172a;border-radius:12px;padding:12px;text-align:center;margin-top:10px}
+    .qr-box img{width:165px;height:165px;display:block;margin:0 auto 6px}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">shubh-checkin • Daily Guidance &amp; Shagun QR</div>
+
+    <div class="card" id="entryScreen">
+      <h1>✨ आज का शुभ मार्गदर्शन</h1>
+      <div class="sub">अपना नाम और जन्मतिथि डालकर आगे बढ़ें</div>
+      <label>भाषा / Language</label>
+      <select id="lang">
+        <option value="hi">हिन्दी</option>
+        <option value="en">English</option>
+        <option value="or">ଓଡ଼ିଆ</option>
+        <option value="mr">मराठी</option>
+      </select>
+      <label>नाम</label>
+      <input id="name" value="Pradipta Kumar lenka" placeholder="अपना नाम लिखें" />
+      <label>जन्मतिथि (DOB)</label>
+      <input id="dob" type="date" value="1996-01-11" />
+      <button class="primary" id="enterBtn" type="button">आगे बढ़ें और शुभ संकेत देखें 🔮</button>
+    </div>
+
+    <div class="hidden" id="dashboardScreen">
+      <div class="card">
+        <h1 id="tTitle">✨ आज का शुभ मार्गदर्शन</h1>
+        <div class="sub" id="tSub">रोज़ सुबह 30-सेकंड चेक-इन: सिग्नल, पावर आवर और ग्रिड</div>
+        <div class="pills">
+          <span class="pill" id="datePill">📅 आज</span>
+          <span class="pill" id="streakPill">🔥 1-Day Streak</span>
+          <button class="pill" id="editInfoBtn" type="button" style="width:auto;margin:0;cursor:pointer">✎ नाम / DOB बदलें</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="signal sig-green" id="signalCard">
+          <span class="dot"></span>
+          <div>
+            <div id="signalTitle" style="font-weight:800;font-size:16px">LIVE शुभ संकेत</div>
+            <div id="signalSub" style="font-size:13px;color:#e2e8f0;margin-top:2px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">⚡ आज का Decision Meter</div>
+        <div class="meter" id="decisionText"></div>
+        <div class="power" id="powerSlot"></div>
+      </div>
+
+      <div class="grid4">
+        <div class="stat"><small>लकी नंबर</small><strong id="valLuckyNum">-</strong></div>
+        <div class="stat"><small>लकी रंग</small><strong id="valColor">-</strong></div>
+        <div class="stat"><small>इष्ट देव</small><strong id="valDeity">-</strong></div>
+        <div class="stat"><small>मूलांक / भाग्यांक</small><strong id="valMB">-</strong></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">🔢 Lo Shu Grid</div>
+        <div class="loshu" id="loshuGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">🌸 WhatsApp Status Card (बिना सिग्नल / DOB / ग्रिड)</div>
+        <div class="status-frame">
+          <div class="flowers">✿ ❀ ❁ ✿ ❀ ❁ ✿</div>
+          <div style="font-size:19px;font-weight:800;color:#fde68a;margin-top:6px">आज का शुभ संदेश</div>
+          <div class="disc" id="waSym">ॐ</div>
+          <div id="waDeity" style="font-weight:800;font-size:17px"></div>
+          <div id="waMantra" style="color:#fde047;font-weight:800;margin-top:8px;font-size:16px"></div>
+          <div id="waBani" style="margin-top:8px;font-size:14px;color:#f8fafc"></div>
+          <div id="waSign" style="margin-top:12px;font-style:italic;color:#e2e8f0"></div>
+          <div class="flowers" style="margin-top:10px">✿ ❀ ❁ ✿ ❀ ❁ ✿</div>
+        </div>
+        <button class="sec" id="saveStatusPngBtn" type="button">📥 फूलों वाला PNG Status Save करें</button>
+        <button class="primary" id="shareStatusWaBtn" type="button">📲 WhatsApp Status / Chat में भेजें</button>
+      </div>
+
+      <div class="card">
+        <div class="sec-title">🎁 Voice QR Shagun &amp; Gift Card</div>
+        <div class="row2">
+          <div>
+            <label>अवसर</label>
+            <select id="occ">
+              <option value="Marriage">Marriage</option>
+              <option value="Birthday">Birthday</option>
+              <option value="Anniversary">Anniversary</option>
+              <option value="Griha Pravesh">Griha Pravesh</option>
+            </select>
+          </div>
+          <div>
+            <label>किसके लिए</label>
+            <input id="toName" value="Manisha &amp; Family" />
+          </div>
+        </div>
+        <label>शुभ संदेश</label>
+        <input id="giftMsg" value="सुख, प्रेम और समृद्धि बनी रहे।" />
+        <label>Voice Note Link (वैकल्पिक)</label>
+        <input id="voiceUrl" placeholder="https://..." />
+        <button class="sec" id="makeQrBtn" type="button">QR Gift Card बनाएं</button>
+        <div id="qrOut"></div>
+      </div>
+    </div>
+  </div>
+  <script>
+const LANG = {
+  hi: { title: "✨ आज का शुभ मार्गदर्शन", sub: "रोज़ सुबह 30-सेकंड चेक-इन: सिग्नल, पावर आवर और ग्रिड", g: "अनुकूल दिन", a: "संतुलित दिन", r: "सावधानी का दिन", dg: "1 मुख्य लक्ष्य आगे बढ़ाएं।", da: "कागज़ात और समय दोबारा जांचें।", dr: "बड़ा खर्च, उधार और जल्दबाज़ी टालें।" },
+  en: { title: "✨ Daily Shubh Guidance", sub: "30-sec morning check-in: signal, power hour & grid", g: "Favorable Day", a: "Balanced Day", r: "Caution Day", dg: "Push 1 priority goal.", da: "Double-check details and timing.", dr: "Pause big spends and risky commitments." },
+  or: { title: "✨ ଆଜିର ଶୁଭ ମାର୍ଗଦର୍ଶନ", sub: "ଦୈନିକ ସକାଳ ଚେକ୍-ଇନ୍: ସିଗନାଲ୍, ପାୱାର୍ ଆୱାର୍ ଓ ଗ୍ରିଡ୍", g: "ଅନୁକୂଳ ଦିନ", a: "ସନ୍ତୁଳିତ ଦିନ", r: "ସତର୍କ ଦିନ", dg: "ମୁଖ୍ୟ କାମକୁ ଆଗାନ୍ତୁ।", da: "କାଗଜପତ୍ର ଭଲ ଭାବେ ଯାଞ୍ଚ କରନ୍ତୁ।", dr: "ବଡ଼ ଖର୍ଚ୍ଚ ଓ ଋଣ ଟାଳନ୍ତୁ।" },
+  mr: { title: "✨ आजचे शुभ मार्गदर्शन", sub: "सकाळचा चेक-इन: सिग्नल, पॉवर अवर आणि ग्रिड", g: "अनुकूल दिवस", a: "संतुलित दिवस", r: "काळजीचा दिवस", dg: "१ मुख्य उद्दिष्ट पुढे न्या.", da: "कागदपत्रे व वेळ तपासून घ्या.", dr: "मोठा खर्च आणि उधार टाळा." }
+};
+
+const PROFILE = {
+  1: { deity: "सूर्य देव", sym: "☀", color: "केसरिया", slot: "06:30–08:00 AM", mantra: "ॐ घृणिः सूर्याय नमः", bani: "विनम्रता से नए रास्ते खुलते हैं।", c1: "#451a03", c2: "#ea580c", fl: "#fb923c" },
+  2: { deity: "भगवान शिव / चंद्र", sym: "ॐ", color: "सफ़ेद", slot: "07:00–08:30 AM", mantra: "ॐ नमः शिवाय", bani: "शांत मन से सही फ़ैसला होता है।", c1: "#0f172a", c2: "#2563eb", fl: "#93c5fd" },
+  3: { deity: "भगवान विष्णु / गुरु", sym: "ॐ", color: "पीला", slot: "08:00–09:30 AM", mantra: "ॐ नमो भगवते वासुदेवाय", bani: "धैर्य से प्रकाश फैलता है।", c1: "#422006", c2: "#ca8a04", fl: "#fde047" },
+  4: { deity: "माँ दुर्गा", sym: "ॐ", color: "नीला", slot: "09:30–11:00 AM", mantra: "ॐ दुं दुर्गायै नमः", bani: "कृपा से कठिन राह आसान होती है।", c1: "#3b0764", c2: "#db2777", fl: "#f472b6" },
+  5: { deity: "भगवान गणेश / बुध देव", sym: "ॐ", color: "हरा", slot: "11:30–01:30 PM", mantra: "ॐ बुं बुधाय नमः", bani: "मीठी वाणी से अवसर खुलते हैं।", c1: "#064e3b", c2: "#059669", fl: "#34d399" },
+  6: { deity: "माँ महालक्ष्मी", sym: "ॐ", color: "गुलाबी", slot: "05:30–07:00 PM", mantra: "ॐ श्रीं महालक्ष्म्यै नमः", bani: "प्रेम और सम्मान से सुख रहता है।", c1: "#4c0519", c2: "#e11d48", fl: "#fda4af" },
+  7: { deity: "केदारनाथ / शिव", sym: "ॐ", color: "स्लेटी", slot: "05:30–07:00 AM", mantra: "ॐ त्र्यम्बकं यजामहे", bani: "भीतर की शांति ही शक्ति है।", c1: "#111827", c2: "#0d9488", fl: "#5eead4" },
+  8: { deity: "शनिदेव / न्याय", sym: "ॐ", color: "गहरा नीला", slot: "04:30–06:00 PM", mantra: "ॐ शं शनैश्चराय नमः", bani: "मेहनत और संयम व्यर्थ नहीं जाते।", c1: "#090d16", c2: "#4f46e5", fl: "#a5b4fc" },
+  9: { deity: "हनुमान जी / मंगल", sym: "ॐ", color: "लाल", slot: "06:00–07:30 AM", mantra: "ॐ श्री हनुमते नमः", bani: "भक्ति और साहस से बाधा टलती है।", c1: "#450a0a", c2: "#dc2626", fl: "#fca5a5" }
+};
+
+let STATE = null;
+
+function reduceSingle(v) {
+  let n = String(v).replace(/\D/g, "").split("").reduce((a, b) => a + Number(b), 0);
+  while (n > 9) n = String(n).split("").reduce((a, b) => a + Number(b), 0);
+  return n || 9;
+}
+
+function updateStreak() {
+  const now = new Date();
+  const today = now.toISOString().slice(0, 10);
+  const last = localStorage.getItem("shubh_last");
+  let count = Number(localStorage.getItem("shubh_streak") || 1);
+  if (last !== today) {
+    const y = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+    count = (last === y) ? count + 1 : 1;
+    localStorage.setItem("shubh_last", today);
+    localStorage.setItem("shubh_streak", String(count));
+  }
+  document.getElementById("datePill").textContent = "📅 " + today;
+  document.getElementById("streakPill").textContent = "🔥 " + count + "-Day Streak";
+}
+
+function renderDashboard() {
+  const l = document.getElementById("lang").value;
+  const L = LANG[l] || LANG.hi;
+  const name = (document.getElementById("name").value || "Pradipta Kumar lenka").trim();
+  const dob = document.getElementById("dob").value || "1996-01-11";
+  const parts = dob.split("-");
+  const mul = reduceSingle(parts[2] || 1);
+  const bhag = reduceSingle(dob);
+  const dayR = reduceSingle(new Date().getDate());
+  const p = PROFILE[mul] || PROFILE[5];
+  const diff = Math.abs(mul - dayR);
+
+  let sigClass = "sig-green", sigTitle = L.g, decision = L.dg;
+  if (diff === 2 || diff === 6) { sigClass = "sig-amber"; sigTitle = L.a; decision = L.da; }
+  if (diff === 1 || diff === 3 || diff === 7) { sigClass = "sig-red"; sigTitle = L.r; decision = L.dr; }
+
+  document.getElementById("tTitle").textContent = L.title;
+  document.getElementById("tSub").textContent = L.sub;
+  const sigCard = document.getElementById("signalCard");
+  sigCard.className = "signal " + sigClass;
+  document.getElementById("signalTitle").textContent = "LIVE: " + sigTitle;
+  document.getElementById("signalSub").textContent = `${name} जी, आज (${dayR}) आपके मूलांक (${mul}) के साथ है।`;
+  document.getElementById("decisionText").textContent = decision;
+  document.getElementById("powerSlot").textContent = "Power Hour: " + p.slot;
+  document.getElementById("valLuckyNum").textContent = `${dayR} / ${mul}`;
+  document.getElementById("valColor").textContent = p.color;
+  document.getElementById("valDeity").textContent = p.deity;
+  document.getElementById("valMB").textContent = `${mul} / ${bhag}`;
+
+  const digits = dob.replace(/\D/g, "").split("");
+  const layout = [4, 9, 2, 3, 5, 7, 8, 1, 6];
+  document.getElementById("loshuGrid").innerHTML = layout.map(num => {
+    const cnt = digits.filter(d => Number(d) === num).length;
+    return `<div class="cell ${cnt ? "" : "empty"}">${cnt ? String(num).repeat(cnt) : "·"}</div>`;
+  }).join("");
+
+  document.getElementById("waSym").textContent = p.sym;
+  document.getElementById("waDeity").textContent = p.deity;
+  document.getElementById("waMantra").textContent = p.mantra;
+  document.getElementById("waBani").textContent = p.bani;
+  document.getElementById("waSign").textContent = "— " + name;
+  STATE = { name, p };
+  updateStreak();
+}
+
+document.getElementById("enterBtn").onclick = () => {
+  renderDashboard();
+  document.getElementById("entryScreen").classList.add("hidden");
+  document.getElementById("dashboardScreen").classList.remove("hidden");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+};
+
+document.getElementById("editInfoBtn").onclick = () => {
+  document.getElementById("dashboardScreen").classList.add("hidden");
+  document.getElementById("entryScreen").classList.remove("hidden");
+};
+
+document.getElementById("lang").onchange = () => {
+  if (!document.getElementById("dashboardScreen").classList.contains("hidden")) renderDashboard();
+};
+
+document.getElementById("saveStatusPngBtn").onclick = () => {
+  if (!STATE) return;
+  const c = document.createElement("canvas");
+  c.width = 720; c.height = 1280;
+  const ctx = c.getContext("2d");
+  const g = ctx.createLinearGradient(0, 0, 720, 1280);
+  g.addColorStop(0, STATE.p.c1);
+  g.addColorStop(0.5, "#2b1236");
+  g.addColorStop(1, STATE.p.c2);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 720, 1280);
+  ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 8;
+  ctx.strokeRect(70, 70, 580, 1140);
+  const palette = ["#fde047", "#f472b6", "#fb923c", "#38bdf8", STATE.p.fl];
+  ctx.font = "42px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (let x = 46; x <= 674; x += 70) {
+    ctx.fillStyle = palette[(x / 70 | 0) % palette.length];
+    ctx.fillText("✿", x, 46); ctx.fillText("❀", x, 1234);
+  }
+  for (let y = 116; y <= 1164; y += 70) {
+    ctx.fillStyle = palette[(y / 70 | 0) % palette.length];
+    ctx.fillText("❁", 46, y); ctx.fillText("✿", 674, y);
+  }
+  ctx.fillStyle = "#fde68a"; ctx.font = "bold 44px sans-serif";
+  ctx.fillText("आज का शुभ संदेश", 360, 215);
+  ctx.fillStyle = "rgba(245,158,11,0.24)"; ctx.beginPath();
+  ctx.arc(360, 365, 112, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#fde68a"; ctx.lineWidth = 4; ctx.stroke();
+  ctx.fillStyle = "#fef08a"; ctx.font = "bold 104px sans-serif";
+  ctx.fillText(STATE.p.sym, 360, 395);
+  ctx.fillStyle = "#ffffff"; ctx.font = "bold 38px sans-serif";
+  ctx.fillText(STATE.p.deity, 360, 565);
+  ctx.fillStyle = "#fde047"; ctx.font = "bold 38px sans-serif";
+  ctx.fillText(STATE.p.mantra, 360, 685);
+  ctx.fillStyle = "#f8fafc"; ctx.font = "30px sans-serif";
+  ctx.fillText(STATE.p.bani, 360, 825);
+  ctx.fillStyle = "#e2e8f0"; ctx.font = "italic 32px sans-serif";
+  ctx.fillText("— " + STATE.name, 360, 995);
+  const a = document.createElement("a");
+  a.download = "shubh-status-card.png";
+  a.href = c.toDataURL("image/png");
+  a.click();
+};
+
+document.getElementById("shareStatusWaBtn").onclick = () => {
+  if (!STATE) return;
+  const txt = `✿ आज का शुभ संदेश ✿\n${STATE.p.sym} ${STATE.p.deity}\n${STATE.p.mantra}\n${STATE.p.bani}\n— ${STATE.name}`;
+  window.open("https://wa.me/?text=" + encodeURIComponent(txt), "_blank");
+};
+
+document.getElementById("makeQrBtn").onclick = () => {
+  const occ = document.getElementById("occ").value;
+  const to = document.getElementById("toName").value.trim() || "Family";
+  const msg = document.getElementById("giftMsg").value.trim();
+  const voice = document.getElementById("voiceUrl").value.trim();
+  const data = encodeURIComponent(voice || `${occ} - ${to}: ${msg}`);
+  document.getElementById("qrOut").innerHTML = `<div class="qr-box"><img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${data}" alt="QR Card" /><b>${occ} • ${to}</b><div style="font-size:13px;margin-top:4px">${msg}</div></div>`;
+};
+</script>
+</body>
+</html>
