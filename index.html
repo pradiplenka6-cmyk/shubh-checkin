@@ -1027,22 +1027,7 @@ document.getElementById("shareStatusWaBtn").onclick = () => {
   }
   updateCashDisplay();
   updateCard();
-   document.getElementById("saveStatusPngBtn")?.addEventListener("click", async () => {
-  const box = document.querySelector(".status-frame");
-  if (!box || typeof html2canvas !== "function") return;
-  const canvas = await html2canvas(box, { scale: 2, useCORS: true, backgroundColor: null });
-  canvas.toBlob((blob) => {
-    if (!blob) return;
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.download = "shubh-status.png";
-    a.href = url;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-  }, "image/png");
-});
+   
     
     
 </script><div id="tabShagun" class="hidden">
